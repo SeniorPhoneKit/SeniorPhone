@@ -39,6 +39,8 @@ public final class DialActivity extends Activity {
     private static final String STATE_NUMBER = "number";
     /** Automation's CALL for a number nobody in the address book has: ask "Call 0171…?" (boolean). */
     static final String EXTRA_ASK_CALL = "ask_call";
+    /** Call back on our missed-call notification: call the number it hands over at once (boolean). */
+    static final String EXTRA_CALL_NOW = "call_now";
     private static final int KEY_MIN_HEIGHT = 80;
     private static final int DIGIT_SP = 52;
     /** Pad rows keep this height instead of stretching over the whole screen. */
@@ -82,9 +84,21 @@ public final class DialActivity extends Activity {
             roleDialog = Role.askIfNeeded(this);
         }
         if (savedInstanceState == null) {
-            MissedCalls.seenFrom(this, in);
-            askRequestedCall(in);
+            requestedCall(in);
         }
+    }
+
+    private void requestedCall(Intent in) {
+        // This screen is exported: only our own notification may call without a question.
+        boolean ours = MissedCalls.fromNotification(this, in);
+        MissedCalls.seenFrom(this, in);
+        if (ours && in.getBooleanExtra(EXTRA_CALL_NOW, false)) {
+            in.removeExtra(EXTRA_CALL_NOW);
+            String n = fromIntent(in);
+            if (n != null && DialNumber.canCall(n)) Calls.place(this, n);
+            return;
+        }
+        askRequestedCall(in);
     }
 
     /**
@@ -119,8 +133,7 @@ public final class DialActivity extends Activity {
             number = n;
             update();
         }
-        MissedCalls.seenFrom(this, intent);
-        askRequestedCall(intent);
+        requestedCall(intent);
     }
 
     @Override
@@ -407,10 +420,10 @@ public final class DialActivity extends Activity {
     }
 
     /**
-     * The look of a pad key, shared with the keypad on the call screen: the
-     * digit big and centred on a card. TalkBack says the digit, "star", "hash".
+     * The look of a pad key: the digit big and centred on a card. TalkBack
+     * says the digit, "star", "hash".
      */
-    static android.widget.FrameLayout keyView(android.content.Context ctx, char c, int digitSp) {
+    private static android.widget.FrameLayout keyView(android.content.Context ctx, char c, int digitSp) {
         android.widget.FrameLayout k = new android.widget.FrameLayout(ctx);
         k.setBackground(Ui.ripple(ctx, R.color.press_dark, Ui.color(ctx, R.color.card),
                 Ui.color(ctx, R.color.card_border), 20));

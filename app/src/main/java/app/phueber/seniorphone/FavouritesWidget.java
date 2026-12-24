@@ -21,7 +21,7 @@ import java.util.Map;
 /**
  * The favourites widget: the address book's favourites (starred), one big row
  * each with picture and name, in the contact list's order. A tap on a row
- * opens that person's page with "Call …?".
+ * opens that person's page, which calls at once.
  *
  * Only whole rows: the widget shows as many as fit its height
  * ({@link WidgetModel#fit}) and, when not all do, a last line "+N more – tap

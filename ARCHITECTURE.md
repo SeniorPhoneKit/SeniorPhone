@@ -23,20 +23,20 @@ settings (see Backup).
 | Class | Role |
 |---|---|
 | `ContactsActivity` | The first screen: Number pad and Settings (or, locked, a padlock), search, Favourites, then everyone A–Z with letter headers. A ListView, because an address book can hold hundreds of people. "Back to the call" banner while a call is on. |
-| `ContactActivity` | One person: Back · Edit · Delete (locked: only Back), big picture, name, one green Call per number, which asks "Call Maria Schmidt?" first. |
+| `ContactActivity` | One person: Back · Edit · Delete (locked: only Back), big picture, name, one green Call per number, which calls at once: a "Call …?" step was one too many for seniors. Call ignores taps for 0.7 s after the page appears (a double tap in the list) and taps through another app's window. |
 | `EditContactActivity` | Our own simple form: first name, last name, one number. Not available when locked. |
 | `Contacts` | Address-book access on one background thread (so a star or a delete always finishes before the reload after it). |
 | `ContactInfo`, `ContactList`, `ContactForm` | Pure: the contact value, sorting and sections (Ä under A, Favourites first), search key, form rules. Unit tested. |
 | `DialActivity` | The number pad; also what other apps open for "dial this number". A number from outside (tel: link, automation) with `*` or `#` is refused and the pad opens empty: it is an MMI/USSD code ("**21*…#" forwards every call), not a number. Codes typed on the pad work as always. |
 | `DialMatch` | Pure: whose number is being typed. Same number (same digits, or national vs. country-code form of the phone's own country, `Automation.sameNumber`) gives "✓ Name" (plain text); otherwise, from 4 digits on, the one contact whose number starts like that (also in national form of a +CC number) is offered as "Name? Tap for …", which fills it in. Several candidates: nothing shown. Unit tested. |
 | `DialNumber` | Pure: what may be typed and how a number from another app is cleaned (`clean`) or refused when it is a code (`fromOutside`). Unit tested. |
-| `Calls` | `place()`: places a call through Telecom, asking for the call permission if needed; refused (a call is already on: `busy()`) or failed, it says so. |
+| `Calls` | `place()`: places a call through Telecom, asking for the call permission if needed; refused (a call is already on: `busy()`) or failed, it says so. The same number again within 2 s is a double tap and ignored. |
 | `CallBanner` | The green "Back to the call" on the list, the pad and a contact page; follows `CallService` while the screen is started. |
 | `CallService` | The `InCallService` Telecom binds while there is a call. The only owner of call state; answer, decline, hang up, speaker, and switching a muted microphone back on. |
 | `CallActivity` | The call screen: incoming (Answer / Decline), calling and connected (Hang up, Speaker, Louder), ended. Over the lock screen. No mute and no keypad, on purpose (too many buttons for a senior): hotline menus cannot be answered, and Telecom's `onBringToForeground(showDialpad)` just opens the screen. If a headset or another app has muted the call, a "Microphone is off" button appears above the others and switches it back on, so a call is never stuck muted. |
 | `CallNotifier` | The incoming-call notification (full screen, Answer / Decline) and the ongoing one (Hang up). |
 | `CallActionReceiver` | Decline and Hang up from the notifications. After a process restart (Telecom has not bound the call service in this process yet), a tap is kept for 3 s and applied when the call arrives; otherwise a tap that finds no call only removes the notification, so it can never end the next call. |
-| `MissedCalls` | Receiver for Telecom's `ACTION_SHOW_MISSED_CALLS_NOTIFICATION` (as the phone app, Telecom leaves the notification to us): one big notification, title = caller's name or number, text "Missed call · 14:05" (reads well on SeniorLauncher's notification card), newest missed call from the call log. Tap: the person's page (over the list) or the pad with the number; Call back: the same with "Call …?". Opening, Call back or swiping tells Telecom they were seen (`cancelMissedCallsNotification`). Only our own notification can do that: the swipe goes to the non-exported `MissedCalls.Seen` (the exported `MissedCalls` only takes Telecom's broadcast), and the pad and the list honour the "seen" extra only when started through the non-exported aliases `MissedCallDial` / `MissedCallList` (or on the non-exported contact page), so another app cannot silently clear the missed calls. The call-log VIEW intent (`vnd.android.cursor.dir/calls`) opens the contact list: there is no call-log screen. |
+| `MissedCalls` | Receiver for Telecom's `ACTION_SHOW_MISSED_CALLS_NOTIFICATION` (as the phone app, Telecom leaves the notification to us): one big notification, title = caller's name or number, text "Missed call · 14:05" (reads well on SeniorLauncher's notification card), newest missed call from the call log. Tap: the person's page (over the list) or the pad with the number; Call back: the same, and it calls at once (`EXTRA_CALL_NOW`), but only a number read from the call log; one known only from the broadcast, which another app might forge, gets "Call …?". Opening, Call back or swiping tells Telecom they were seen (`cancelMissedCallsNotification`). Only our own notification can do that: the swipe goes to the non-exported `MissedCalls.Seen` (the exported `MissedCalls` only takes Telecom's broadcast), and the pad and the list honour the "seen" extra only when started through the non-exported aliases `MissedCallDial` / `MissedCallList` (or on the non-exported contact page), so another app cannot silently clear the missed calls. The call-log VIEW intent (`vnd.android.cursor.dir/calls`) opens the contact list: there is no call-log screen. |
 | `CallState` | Pure: Telecom states to screens, which call gets the screen (never a conference participant: the conference call does, so Hang up ends all of it), why a call ended, the timer text. Unit tested. |
 | `Role` | Asks once per start to become the phone app; Settings shows the state. |
 | `SettingsActivity` | Lock (choose a PIN), Colours, Phone app (with "How? Show the steps" while this is not the phone app), phone settings, Backup (hidden while locked). |
@@ -46,7 +46,7 @@ settings (see Backup).
 | `PhoneBackup` | Pure: the settings in the file (theme, favourites as name + numbers) and the matching of favourites to this phone's contacts. Unit tested. |
 | `PhoneSettingsBackup` | Export and restore, used by Settings and by `BackupProvider` alike. |
 | `BackupProvider` | `content://app.phueber.seniorphone.backup`: `call("export")` and `call("import", json)` for SeniorLauncher's "all Senior apps" backup. |
-| `Ui`, `Palette` | Copied from SeniorLauncher: shared buttons, screens and dialogs; the four colour themes, contrast-tested. Light is SeniorLauncher's Light, the daylight twin of Dark: blue-grey page #E8EDF4, white cards with a #C3CEDD edge, navy text #14213D, a soft navy `OUTLINE` (#6F82A3) for outlined and helper buttons, Back, the call screen's outlined buttons, the contact page's tiles and the search and form fields, and `RED_TEXT` #951515 for red words; in the other themes `OUTLINE` is their text colour and `RED_TEXT` their red, as before. `Ui.confirm` (every "Call X?") ignores Yes until it has been in front for 0.7 s (again after it gets the focus back), drops taps through another app's window (`filterTouchesWhenObscured`) and, on 12+, hides other apps' overlays while it shows (`HIDE_OVERLAY_WINDOWS`): another app can open the question, so it must not be able to time or disguise the tap on Yes. |
+| `Ui`, `Palette` | Copied from SeniorLauncher: shared buttons, screens and dialogs; the four colour themes, contrast-tested. Light is SeniorLauncher's Light, the daylight twin of Dark: blue-grey page #E8EDF4, white cards with a #C3CEDD edge, navy text #14213D, a soft navy `OUTLINE` (#6F82A3) for outlined and helper buttons, Back, the call screen's outlined buttons, the contact page's tiles and the search and form fields, and `RED_TEXT` #951515 for red words; in the other themes `OUTLINE` is their text colour and `RED_TEXT` their red, as before. `Ui.confirm` (automation's "Call X?" and other questions) ignores Yes until it has been in front for 0.7 s (again after it gets the focus back), drops taps through another app's window (`filterTouchesWhenObscured`) and, on 12+, hides other apps' overlays while it shows (`HIDE_OVERLAY_WINDOWS`): another app can open the question, so it must not be able to time or disguise the tap on Yes. |
 | `NavBar` | Whether SeniorNav's Back & Home bar is visible: SeniorNav's read-only provider `content://app.phueber.seniornav.bar/state` (column `visible`, also 0 while automation pauses the bar), observed live while the Back button is attached; without that provider, whether its accessibility service is enabled. While the bar shows, the pinned Back button is hidden, since the bar already has Back and Home; also re-checked whenever a screen gets focus. Pure part unit tested. |
 | `Store` | Own lock flag with PIN salt/hash, and theme, in device-protected storage (direct boot); `locked()` is the launcher's lock or our own; `unlock(pin)` lifts both; the reset PIN (`Pin.RESET`) works for either. |
 | `LauncherLock` | Reads SeniorLauncher's lock, and lifts it with its PIN; when the launcher cannot answer, the last known value is used (while it is installed). |
@@ -55,8 +55,8 @@ settings (see Backup).
 | `AutomationActivity` | Invisible trampoline for CALL, OPEN_CONTACT, OPEN_DIALPAD, OPEN_CONTACTS: finds the contact off the main thread, opens the page / pad / list, closes. Never calls. |
 | `AutomationReceiver` | Broadcasts LOCK, UNLOCK, SET_THEME, through `Store` on a background thread (goAsync). |
 | `CallControlReceiver` | Broadcasts ANSWER, HANG_UP, SPEAKER, LOUDER through `CallService`, guarded by ANSWER_PHONE_CALLS. |
-| `PersonWidget` | Widget: one person, one cell. Round photo or letter, the first name big; tap → their page with "Call …?". Deleted: "?" → the list. |
-| `FavouritesWidget` | Widget: as many favourites as whole rows fit its height, then "+N more" → the list; tap a row → "Call …?". Empty: "No favourites yet" → the list. |
+| `PersonWidget` | Widget: one person, one cell. Round photo or letter, the first name big; tap → their page, which calls at once. Deleted: "?" → the list. |
+| `FavouritesWidget` | Widget: as many favourites as whole rows fit its height, then "+N more" → the list; tap a row → calls that person. Empty: "No favourites yet" → the list. |
 | `WidgetPickActivity` | The one-person widget's configuration: contacts, favourites first, search. Cancel = RESULT_CANCELED. Also reconfigure. |
 | `PhoneWidgets` | What both widgets share: the remembered person (id + lookup key), coalesced refresh, ContentObserver, round pictures, taps. |
 | `ContactsChangedJob` | JobScheduler content trigger on the address book: redraws the widgets while the app is not running. |
@@ -91,7 +91,7 @@ This is the part that must never fail.
 - Back does nothing during a call. While a call is on, the contact list,
   the number pad and a contact page show a green "Back to the call"
   (`CallBanner`, following `CallService` while the screen is started, so it
-  comes and goes with the call). Call, "Call X?" and automation's question
+  comes and goes with the call). Call, the widgets and automation's question
   then say "You are already on a call" with "Back to the call" instead of
   starting a second call (`Calls.busy`), and the pad clears a number typed
   before the call when a call starts or ends.
@@ -137,7 +137,7 @@ what a command may do:
 
 - Screens (`AutomationActivity`, activity start): a screen must appear.
   CALL never places a call: it opens the contact page or number pad with the
-  usual "Call X?" question (`EXTRA_ASK_CALL`), so it gives another app no more
+  "Call X?" question (`EXTRA_ASK_CALL`), so it gives another app no more
   than ACTION_DIAL does. A name must match one contact; several or none open
   the list searched for it. A number is looked up with Android's PhoneLookup,
   then by `Automation.pickPhone` (PhoneLookup depends on the phone's
@@ -179,7 +179,7 @@ from any app, with no permission and no caller check, so Trigly, Tasker and
 the like work without setup. What that allows is therefore limited in the
 app itself, not by who sends:
 
-- No app can place a call through us: every call stops at "Call X?", and
+- No other app can place a call through us: what it asks for stops at "Call X?", and
   its Yes ignores taps for 0.7 s after the question appears (or gets the
   focus back), drops taps through other windows and, on 12+, hides other
   apps' overlays (`Ui.confirm`).
@@ -224,9 +224,11 @@ that use it (SeniorLauncher), `previewImage`: vector pictures in the Light
 colours, Maria for the one-person widget and three rows for the favourites,
 with hand-drawn stroke letters (no font asset).
 
-A tap never calls: it opens the contact page with `EXTRA_ASK_CALL`, the same
-"Call Maria Schmidt?" question automation's CALL gets (with several numbers,
-the page with one Call per number). Nothing to show is said in words:
+A tap calls: it opens the contact page with `EXTRA_CALL_NOW`, which places the
+call without a question (with several numbers, the page with one Call per
+number). That extra works only on the non-exported contact page and, for Call
+back, through the non-exported alias `MissedCallDial`; on the exported number
+pad itself it is ignored, so no other app can use it. Nothing to show is said in words:
 deleted person "?", no favourites "No favourites yet", no contacts
 permission "Allow contacts"; each opens the contact list, which asks for the
 permission.

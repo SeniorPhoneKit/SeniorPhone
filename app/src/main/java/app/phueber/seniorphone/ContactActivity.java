@@ -8,6 +8,7 @@ import android.database.ContentObserver;
 import android.content.res.ColorStateList;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.provider.ContactsContract.CommonDataKinds.Phone;
 import android.telephony.PhoneNumberUtils;
 import android.view.Gravity;
@@ -27,8 +28,10 @@ import android.widget.Toast;
  * per number, named by its type ("Call · Mobile"), so the senior never has to
  * pick a number from a small menu.
  *
- * Call always asks first ("Call Maria Schmidt?"): a stray tap on the biggest
- * button of the screen must not start a call.
+ * Call calls at once, without a "Call Maria Schmidt?" question: a second step
+ * was one too many. Instead, Call ignores taps for a moment after the page
+ * appears (a double tap in the contact list) and taps through another app's
+ * window. Only automation's CALL still asks: no other app may start a call.
  *
  * Locked, the bar has only Back: Edit and Delete are for the helper.
  */
@@ -40,6 +43,12 @@ public final class ContactActivity extends Activity {
      * string; "" = the contact's only number). Asked once, never called directly.
      */
     static final String EXTRA_ASK_CALL = "ask_call";
+    /**
+     * A tap on a widget, or Call back: call this number at once (a string; ""
+     * = the contact's only number; with several, the page lets the senior
+     * choose). Safe because this page is not exported: only we can start it.
+     */
+    static final String EXTRA_CALL_NOW = "call_now";
     private static final int AVATAR_DP = 160;
 
     private Store store;
@@ -49,6 +58,8 @@ public final class ContactActivity extends Activity {
     private LinearLayout content;
     private ContactInfo contact;
     private Dialog dialog;
+    /** Call ignores taps until then: they were meant for what was there before. */
+    private long guardUntil;
     private CallBanner callBanner;
     /** Counts loads, so a slow older load cannot replace a newer result. */
     private int generation;
@@ -119,6 +130,7 @@ public final class ContactActivity extends Activity {
             recreate();
             return;
         }
+        guardUntil = SystemClock.uptimeMillis() + Ui.TOUCH_GUARD_MS;
         renderTopBar();
         if (!Contacts.canRead(this)) {
             finish(); // permission taken away in the phone settings
@@ -187,9 +199,12 @@ public final class ContactActivity extends Activity {
                     finish(); // deleted meanwhile, here or in another app
                     return;
                 }
+                // Call appears only now, on a page that was empty until here.
+                if (contact == null) guardUntil = SystemClock.uptimeMillis() + Ui.TOUCH_GUARD_MS;
                 contact = c;
                 show(c);
                 askRequestedCall(c);
+                callNow(c);
             });
         });
     }
@@ -290,7 +305,10 @@ public final class ContactActivity extends Activity {
             call.setContentDescription(several
                     ? getString(R.string.contacts_call_type_cd, name, type)
                     : getString(R.string.contacts_call_cd, name));
-            call.setOnClickListener(v -> askCall(name, several ? type : null, ph.number));
+            call.setFilterTouchesWhenObscured(true); // another app may have opened this page
+            call.setOnClickListener(v -> {
+                if (SystemClock.uptimeMillis() >= guardUntil) Calls.place(this, ph.number);
+            });
             content.addView(call, Ui.fullWidth(this, several ? 28 : 32));
 
             TextView label = Ui.text(this, several ? type : getString(R.string.contacts_number),
@@ -339,7 +357,21 @@ public final class ContactActivity extends Activity {
         else askCall(name, several ? typeLabel(c.phones.get(i)) : null, c.phones.get(i).number);
     }
 
-    /** "Call {who}?" (who: a name, or the number itself), then the call to number. */
+    /** A widget or Call back asked for the call: see EXTRA_CALL_NOW. */
+    private void callNow(ContactInfo c) {
+        String want = getIntent().getStringExtra(EXTRA_CALL_NOW);
+        if (want == null) return;
+        getIntent().removeExtra(EXTRA_CALL_NOW); // once, not again after Edit or a recreate
+        if (want.isEmpty()) {
+            if (c.phones.size() == 1) Calls.place(this, c.phones.get(0).number);
+            return;
+        }
+        // The caller's number itself: a code with * or # is never dialled (fromOutside).
+        String n = DialNumber.fromOutside(want);
+        if (DialNumber.canCall(n)) Calls.place(this, n);
+    }
+
+    /** Automation's "Call {who}?" (who: a name, or the number itself), then the call to number. */
     private void askCall(String name, String type, String number) {
         dismissDialog();
         if (Calls.busy(this)) return;

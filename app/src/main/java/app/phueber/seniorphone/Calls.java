@@ -24,6 +24,10 @@ public final class Calls {
 
     private static String pendingNumber;
     private static long pendingAt;
+    /** The same number again this soon is a double tap (there is no question in between), not a second call. */
+    private static final long DOUBLE_TAP_MS = 2000;
+    private static String placedNumber;
+    private static long placedAt;
 
     private Calls() {}
 
@@ -48,6 +52,10 @@ public final class Calls {
                 failed(a);
                 return;
             }
+            long now = SystemClock.elapsedRealtime();
+            if (n.equals(placedNumber) && now - placedAt < DOUBLE_TAP_MS) return;
+            placedNumber = n;
+            placedAt = now;
             tm.placeCall(Uri.fromParts("tel", n, null), new Bundle());
         } catch (SecurityException e) {
             // Permission revoked between the check and the call, or calling refused

@@ -154,7 +154,8 @@
 
         <!-- Missed calls: as the phone app, Telecom sends us the count instead of
              posting its own notification. Exported for Telecom; a forged broadcast
-             can at most show a notification whose Call back still asks first. -->
+             can at most show a notification: its number is not in the call log,
+             so Call back asks first. -->
         <receiver
             android:name=".MissedCalls"
             android:exported="true"
@@ -200,7 +201,7 @@
         </activity>
 
         <!-- Home-screen widgets: one person (one cell) and the favourites (wide).
-             See PhoneWidgets. A tap only ever opens "Call …?". -->
+             See PhoneWidgets. A tap on a person calls them. -->
         <receiver
             android:name=".PersonWidget"
             android:exported="true"
