@@ -244,6 +244,19 @@ public final class Ui {
     }
 
     /**
+     * Lets a scrolling view reach both screen edges on a page with side
+     * padding, so a drag that starts in the margin scrolls too. The view keeps
+     * that padding inside, so nothing looks different; a tap there does nothing.
+     */
+    static void edgeToEdge(LinearLayout page, View scroller) {
+        page.setClipToPadding(false);
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) scroller.getLayoutParams();
+        lp.leftMargin = -page.getPaddingLeft();
+        lp.rightMargin = -page.getPaddingRight();
+        scroller.setLayoutParams(lp);
+    }
+
+    /**
      * Sets up a helper screen (apps, widgets, settings): a title, a scrolling
      * content column, and Back pinned below it. Returns the content column to
      * fill. Calls setContentView.

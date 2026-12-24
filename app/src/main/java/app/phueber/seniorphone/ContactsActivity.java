@@ -299,7 +299,7 @@ public final class ContactsActivity extends Activity {
         listView.setSelector(new ColorDrawable(Color.TRANSPARENT));
         listView.setCacheColorHint(Color.TRANSPARENT);
         listView.setClipToPadding(false);
-        listView.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 8));
+        listView.setPadding(p, Ui.dp(this, 4), p, Ui.dp(this, 8)); // see edgeToEdge
         middle.addView(listView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -309,13 +309,17 @@ public final class ContactsActivity extends Activity {
         FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         slp.topMargin = Ui.dp(this, 32);
+        slp.leftMargin = slp.rightMargin = p;
         middle.addView(status, slp);
 
         permissionPanel = permissionPanel();
-        middle.addView(permissionPanel, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        plp.leftMargin = plp.rightMargin = p;
+        middle.addView(permissionPanel, plp);
         page.addView(middle, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        Ui.edgeToEdge(page, middle);
 
         // For the helper, so outlined rather than a loud green.
         newContact = Ui.outlined(this, getString(R.string.contacts_new));

@@ -133,7 +133,7 @@ public final class WidgetPickActivity extends Activity {
         listView.setSelector(new ColorDrawable(Color.TRANSPARENT));
         listView.setCacheColorHint(Color.TRANSPARENT);
         listView.setClipToPadding(false);
-        listView.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 8));
+        listView.setPadding(p, Ui.dp(this, 4), p, Ui.dp(this, 8)); // see edgeToEdge
         middle.addView(listView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         status = Ui.text(this, getString(R.string.contacts_loading), 24);
@@ -142,8 +142,10 @@ public final class WidgetPickActivity extends Activity {
         FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         slp.topMargin = Ui.dp(this, 32);
+        slp.leftMargin = slp.rightMargin = p;
         middle.addView(status, slp);
         page.addView(middle, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        Ui.edgeToEdge(page, middle);
 
         Button cancel = Ui.outlined(this, getString(R.string.cancel));
         cancel.setOnClickListener(v -> finish());

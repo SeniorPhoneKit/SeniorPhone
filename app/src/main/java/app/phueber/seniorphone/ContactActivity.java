@@ -102,10 +102,11 @@ public final class ContactActivity extends Activity {
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setGravity(Gravity.CENTER_HORIZONTAL);
-        content.setPadding(0, Ui.dp(this, 24), 0, Ui.dp(this, 24));
+        content.setPadding(p, Ui.dp(this, 24), p, Ui.dp(this, 24)); // see edgeToEdge
         scroll.addView(content);
         page.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        Ui.edgeToEdge(page, scroll);
         // Back pinned at the bottom, as on every Senior screen.
         LinearLayout.LayoutParams blp = Ui.fullWidth(this, 8);
         blp.bottomMargin = Ui.dp(this, 12);

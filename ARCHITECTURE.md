@@ -22,7 +22,7 @@ settings (see Backup).
 
 | Class | Role |
 |---|---|
-| `ContactsActivity` | The first screen: Number pad and Settings (or, locked, a padlock), search (unless switched off in Settings: then no field, no keyboard, a typed search is cleared, and automation's search opens the whole list, since nobody could see or clear the filter), Favourites, then everyone A–Z with letter headers. A ListView, because an address book can hold hundreds of people. "Back to the call" banner while a call is on. |
+| `ContactsActivity` | The first screen: Number pad and Settings (or, locked, a padlock), search (unless switched off in Settings: then no field, no keyboard, a typed search is cleared, and automation's search opens the whole list, since nobody could see or clear the filter), Favourites, then everyone A–Z with letter headers. A ListView, because an address book can hold hundreds of people. "Back to the call" banner while a call is on. The list reaches both screen edges (`Ui.edgeToEdge`, also on the contact page and in the widget's person picker), so a drag that starts in the margin scrolls too; the margin is padding inside the list. |
 | `ContactActivity` | One person: Back · Edit · Delete (locked: only Back), big picture, name, one green Call per number, which calls at once: a "Call …?" step was one too many for seniors. Only taps made outside the app (widgets, Call back, automation) ask. Call ignores taps for 0.7 s after the page appears (a double tap in the list) and taps through another app's window. |
 | `EditContactActivity` | Our own simple form: first name, last name, one number. Not available when locked. |
 | `Contacts` | Address-book access on one background thread (so a star or a delete always finishes before the reload after it). |
