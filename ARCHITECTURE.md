@@ -94,7 +94,10 @@ This is the part that must never fail.
   `CallReturn`): Hang up must not be lost, least of all with SeniorNav
   blocking the pull-down. The lock is read at that moment. Not with the
   screen off (at the ear), and not over Android's own lock screen, where the
-  notification has Hang up and the emergency dialer opens. Unlocked, without
+  notification has Hang up (one tap further when Android groups it with a
+  missed call) and the emergency dialer opens. Android 11 holds the start
+  back for about 5 s after Home; the retries do not shorten that (seen on
+  API 30; on API 35 it is back within 3 s). Unlocked, without
   SeniorLauncher, or with only this app's own lock, it stays away as before.
 - Back does nothing during a call. While a call is on, the contact list,
   the number pad and a contact page show a green "Back to the call"
