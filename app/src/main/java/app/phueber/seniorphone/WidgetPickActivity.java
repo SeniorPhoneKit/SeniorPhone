@@ -56,9 +56,17 @@ public final class WidgetPickActivity extends Activity {
     private boolean picking;
     private int generation;
 
+    private final TouchGuard touch = new TouchGuard(() -> TouchSetting.now(this));
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        return touch.dispatch(getWindow(), e, super::dispatchTouchEvent);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        LauncherTouch.follow(this);
         setResult(RESULT_CANCELED);
         Bundle extras = getIntent().getExtras();
         if (extras != null) {

@@ -39,7 +39,7 @@ final class PinDialog {
 
     /** Asks for a new PIN twice; calls onChosen with it when both match and it is valid. */
     static Dialog choose(Activity a, Consumer<String> onChosen) {
-        Dialog d = new Dialog(a);
+        Dialog d = new TouchDialog(a);
         LinearLayout box = box(a, a.getString(R.string.pin_lock_title),
                 a.getString(R.string.pin_lock_message));
         EditText pin = field(a, R.string.pin_hint);
@@ -71,7 +71,7 @@ final class PinDialog {
      * and onUnlocked runs. Wrong: the field clears and says so.
      */
     static Dialog unlock(Activity a, Predicate<String> check, Runnable onUnlocked) {
-        Dialog d = new Dialog(a);
+        Dialog d = new TouchDialog(a);
         LinearLayout box = box(a, a.getString(R.string.pin_unlock_title),
                 a.getString(R.string.pin_unlock_message));
         EditText pin = field(a, R.string.pin_hint);
@@ -114,6 +114,7 @@ final class PinDialog {
         bg.setColor(Ui.color(a, R.color.card));
         bg.setCornerRadius(Ui.dp(a, 24));
         box.setBackground(bg);
+        TouchGuard.rule(box, Touch.Rule.SLIDE_ONLY); // typing a PIN needs no hold
         TextView t = Ui.bold(a, title, 24);
         t.setGravity(Gravity.CENTER);
         box.addView(t);

@@ -49,6 +49,9 @@ import java.util.List;
  * family's call) is the worse error. Every new screen ignores taps for a
  * moment, so a tap meant for the app underneath, or a double tap on Answer,
  * cannot land on what appears in its place (Speaker, Hang up).
+ *
+ * No TouchGuard here: every button of a call takes a normal tap, whatever the
+ * helper set for touches (Touch). A call must never be missed for it.
  */
 public final class CallActivity extends Activity implements CallService.Listener {
     private static final String TAG = "CallActivity";

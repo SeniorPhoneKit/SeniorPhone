@@ -82,7 +82,7 @@ public final class Steps {
 
     static Dialog show(Activity a, int titleRes, int stepsRes, int notesRes,
                        Action main, Action... more) {
-        Dialog d = new Dialog(a);
+        Dialog d = new TouchDialog(a);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);

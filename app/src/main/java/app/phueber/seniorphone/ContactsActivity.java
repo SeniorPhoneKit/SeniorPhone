@@ -109,6 +109,13 @@ public final class ContactsActivity extends Activity {
     private ContentObserver observer;
     private android.app.Dialog roleDialog;
 
+    private final TouchGuard touch = new TouchGuard(() -> TouchSetting.now(this));
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        return touch.dispatch(getWindow(), e, super::dispatchTouchEvent);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -198,6 +205,7 @@ public final class ContactsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        LauncherTouch.follow(this);
         if (store.theme() != shownTheme) {
             recreate(); // the helper picked other colours in Settings
             return;

@@ -61,6 +61,10 @@ Needs Android 8.0 or newer and a phone with a SIM card.
 - **Settings → Search in contacts**: Off hides the search field, for someone
   who struggles with the keyboard. Everyone is still in the list; make the
   people called most often favourites.
+- **Touch**: if fingers often brush buttons by accident, set SeniorLauncher
+  (Settings → Touch) to ignore sliding or very short touches; this app follows
+  it. During a call every button always takes a normal tap, and the number pad
+  only ignores sliding. Without SeniorLauncher every tap counts.
 - **Lock**: locking the home screen (SeniorLauncher: Settings → Lock) locks
   the phone too. Afterwards the favourites stay as they are, and nobody can be
   added, changed or deleted by accident. Calling still works. To unlock, hold
@@ -193,6 +197,12 @@ Benötigt Android 8.0 oder neuer und ein Telefon mit SIM-Karte.
 - **Einstellungen → Suche in Kontakten**: Aus blendet das Suchfeld aus, für
   jemanden, der mit der Tastatur nicht zurechtkommt. Alle bleiben in der Liste;
   machen Sie die am häufigsten Angerufenen zu Favoriten.
+- **Berühren**: Wenn Finger oft aus Versehen Tasten streifen, stellen Sie
+  SeniorLauncher (Einstellungen → Berühren) so ein, dass streifende oder sehr
+  kurze Berührungen nichts bewirken; diese App richtet sich danach. Während
+  eines Anrufs reicht bei jeder Taste immer ein normales Tippen, und das
+  Ziffernfeld ignoriert nur streifende Finger. Ohne SeniorLauncher zählt jedes
+  Tippen.
 - **Sperren**: Wird die Startseite gesperrt (SeniorLauncher: Einstellungen →
   Sperren), ist auch das Telefon gesperrt. Danach bleiben die Favoriten, wie sie
   sind, und niemand kann aus Versehen hinzugefügt, geändert oder gelöscht

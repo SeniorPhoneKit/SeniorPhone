@@ -71,6 +71,13 @@ public final class ContactActivity extends Activity {
         return new Intent[] { list, page };
     }
 
+    private final TouchGuard touch = new TouchGuard(() -> TouchSetting.now(this));
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        return touch.dispatch(getWindow(), e, super::dispatchTouchEvent);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -122,6 +129,7 @@ public final class ContactActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        LauncherTouch.follow(this);
         if (store.theme() != shownTheme) {
             recreate();
             return;

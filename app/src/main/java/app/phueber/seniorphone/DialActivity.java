@@ -64,6 +64,13 @@ public final class DialActivity extends Activity {
     private android.app.Dialog callDialog;
     private CallBanner callBanner;
 
+    private final TouchGuard touch = new TouchGuard(() -> TouchSetting.now(this));
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        return touch.dispatch(getWindow(), e, super::dispatchTouchEvent);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -132,6 +139,7 @@ public final class DialActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        LauncherTouch.follow(this);
         if (store.theme() != theme) {
             recreate(); // the helper changed the colours meanwhile
             return;
@@ -290,6 +298,7 @@ public final class DialActivity extends Activity {
         int iconW = bs != null ? bs.getBounds().width() : 0;
         delete.setCompoundDrawablePadding(0);
         delete.setPaddingRelative((Ui.dp(this, KEY_MIN_HEIGHT) - iconW) / 2, 0, 0, 0);
+        TouchGuard.rule(delete, Touch.Rule.SLIDE_ONLY);
         delete.setOnClickListener(v -> {
             number = DialNumber.deleteLast(number);
             update();
@@ -394,6 +403,7 @@ public final class DialActivity extends Activity {
 
         if (c == '0') k.setContentDescription(getString(R.string.dial_zero_description));
 
+        TouchGuard.rule(k, Touch.Rule.SLIDE_ONLY); // typing is quick; only a slide is an accident
         k.setOnClickListener(v -> press(v, c));
         if (c == '0') {
             // Hold 0 for "+": at the start the international prefix, later just a 0.

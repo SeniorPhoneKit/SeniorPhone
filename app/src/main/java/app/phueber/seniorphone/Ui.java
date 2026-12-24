@@ -296,7 +296,7 @@ public final class Ui {
      */
     public static Dialog confirm(Activity a, CharSequence question, CharSequence yesLabel,
                                  int yesColorRes, Runnable onYes) {
-        Dialog d = new Dialog(a);
+        Dialog d = new TouchDialog(a);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -350,7 +350,7 @@ public final class Ui {
 
     /** A message with one OK button (blue), e.g. the result of a backup. Returns the shown dialog. */
     public static Dialog message(Activity a, CharSequence text) {
-        Dialog d = new Dialog(a);
+        Dialog d = new TouchDialog(a);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
