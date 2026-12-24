@@ -34,6 +34,7 @@ public final class SettingsActivity extends Activity {
     private boolean declined;
     /** The Backup section; hidden while locked, like the rest of Settings' changes. */
     private LinearLayout backup;
+    private LinearLayout searchChoice;
     /** A restore's result, shown once the screen is rebuilt in the restored colours. */
     private String pendingResult;
     private Palette.Theme builtTheme;
@@ -88,6 +89,14 @@ public final class SettingsActivity extends Activity {
         }
         content.addView(explanation(getString(R.string.settings_colours_explain)), Ui.fullWidth(this, 8));
 
+        // The search field of the contact list; off where the keyboard is a hurdle.
+        content.addView(heading(getString(R.string.settings_search)), Ui.fullWidth(this, 36));
+        searchChoice = new LinearLayout(this);
+        searchChoice.setOrientation(LinearLayout.VERTICAL);
+        content.addView(searchChoice, Ui.fullWidth(this, 0));
+        showSearchChoice();
+        content.addView(explanation(getString(R.string.settings_search_explain)), Ui.fullWidth(this, 8));
+
         // Phone app: the state in words, and the way to change it (see Role).
         content.addView(heading(getString(R.string.settings_phone_app)), Ui.fullWidth(this, 36));
         phoneApp = new LinearLayout(this);
@@ -120,6 +129,24 @@ public final class SettingsActivity extends Activity {
         backup.addView(load, Ui.fullWidth(this, 8));
         backup.addView(explanation(getString(R.string.backup_explain)), Ui.fullWidth(this, 8));
         content.addView(backup, Ui.fullWidth(this, 36));
+    }
+
+    /** On or Off, the chosen one green with a tick, like the colours. */
+    private void showSearchChoice() {
+        searchChoice.removeAllViews();
+        boolean now = store.search();
+        for (boolean on : new boolean[] {true, false}) {
+            String name = getString(on ? R.string.settings_search_on : R.string.settings_search_off);
+            Button b = on == now
+                    ? Ui.button(this, getString(R.string.settings_colour_chosen, name), R.color.green)
+                    : Ui.outlined(this, name);
+            b.setSelected(on == now);
+            b.setOnClickListener(v -> {
+                store.setSearch(on);
+                showSearchChoice();
+            });
+            searchChoice.addView(b, Ui.fullWidth(this, 8));
+        }
     }
 
     private void pick(Intent intent, int request) {

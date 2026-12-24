@@ -150,4 +150,14 @@ public class AutomationTest {
         assertTrue(Automation.sameNumber("+49 (0)171 2345678", "+49 171 2345678", DE));
         assertTrue(Automation.sameNumber("0049 171 2345678", "+49 171 2345678", null));
     }
+
+    @Test
+    public void onOffHasNoToggleAndNoDefault() {
+        assertEquals(Boolean.TRUE, Automation.parseOnOff(" On "));
+        assertEquals(Boolean.FALSE, Automation.parseOnOff("off"));
+        assertNull(Automation.parseOnOff("toggle"));
+        assertNull(Automation.parseOnOff(""));
+        assertNull(Automation.parseOnOff(null));
+        assertNull(Automation.parseOnOff("maybe"));
+    }
 }

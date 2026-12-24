@@ -22,7 +22,7 @@ settings (see Backup).
 
 | Class | Role |
 |---|---|
-| `ContactsActivity` | The first screen: Number pad and Settings (or, locked, a padlock), search, Favourites, then everyone A–Z with letter headers. A ListView, because an address book can hold hundreds of people. "Back to the call" banner while a call is on. |
+| `ContactsActivity` | The first screen: Number pad and Settings (or, locked, a padlock), search (unless switched off in Settings: then no field, no keyboard, a typed search is cleared, and automation's search opens the whole list, since nobody could see or clear the filter), Favourites, then everyone A–Z with letter headers. A ListView, because an address book can hold hundreds of people. "Back to the call" banner while a call is on. |
 | `ContactActivity` | One person: Back · Edit · Delete (locked: only Back), big picture, name, one green Call per number, which calls at once: a "Call …?" step was one too many for seniors. Only taps made outside the app (widgets, Call back, automation) ask. Call ignores taps for 0.7 s after the page appears (a double tap in the list) and taps through another app's window. |
 | `EditContactActivity` | Our own simple form: first name, last name, one number. Not available when locked. |
 | `Contacts` | Address-book access on one background thread (so a star or a delete always finishes before the reload after it). |
@@ -40,7 +40,7 @@ settings (see Backup).
 | `MissedCalls` | Receiver for Telecom's `ACTION_SHOW_MISSED_CALLS_NOTIFICATION` (as the phone app, Telecom leaves the notification to us): one big notification, title = caller's name or number, text "Missed call · 14:05" (reads well on SeniorLauncher's notification card), newest missed call from the call log. Tap: the person's page (over the list) or the pad with the number; Call back: the same with "Call …?". Opening, Call back or swiping tells Telecom they were seen (`cancelMissedCallsNotification`). Only our own notification can do that: the swipe goes to the non-exported `MissedCalls.Seen` (the exported `MissedCalls` only takes Telecom's broadcast), and the pad and the list honour the "seen" extra only when started through the non-exported aliases `MissedCallDial` / `MissedCallList` (or on the non-exported contact page), so another app cannot silently clear the missed calls. The call-log VIEW intent (`vnd.android.cursor.dir/calls`) opens the contact list: there is no call-log screen. |
 | `CallState` | Pure: Telecom states to screens, which call gets the screen (never a conference participant: the conference call does, so Hang up ends all of it), why a call ended, the timer text. Unit tested. |
 | `Role` | Asks once per start to become the phone app; Settings shows the state. |
-| `SettingsActivity` | Lock (choose a PIN), Colours, Phone app (with "How? Show the steps" while this is not the phone app), phone settings, Backup (hidden while locked). |
+| `SettingsActivity` | Lock (choose a PIN), Colours, Search in contacts (on/off), Phone app (with "How? Show the steps" while this is not the phone app), phone settings, Backup (hidden while locked). |
 | `Steps` | "How? Show the steps" and the card it opens (a dialog in the chosen theme, outlined): numbered steps (string arrays, in the words Android shows), notes for other phones, the setup action itself, and Back, which only closes the card (the system Back too), so the helper returns to the screen it came from; the pinned Back of the screens still goes home. The screens keep one short line per task; the full steps only on demand. The same in every Senior app. Used for becoming the phone app (Settings) and for the contacts permission once Android no longer asks (the contact list's permission panel). Helper-facing, so the card, its buttons and the "How? Show the steps" trigger use normal Android sizes (16sp text, 20sp bold title, 48dp buttons, 44dp trigger; named `HELPER_*` constants in `Steps`), not the big senior sizes of `Ui`, which every senior screen keeps. |
 | `Json`, `Backup` | Pure: a small JSON reader/writer (the platform's org.json is a stub in JVM tests) and the family's backup file envelope, typed reads, caller check. The same in every Senior app. Unit tested. |
 | `BackupFiles` | Save and open through the system file picker (SAF), read/write the chosen file. The same in every Senior app. |
@@ -49,16 +49,16 @@ settings (see Backup).
 | `BackupProvider` | `content://app.phueber.seniorphone.backup`: `call("export")` and `call("import", json)` for SeniorLauncher's "all Senior apps" backup. |
 | `Ui`, `Palette` | Copied from SeniorLauncher: shared buttons, screens and dialogs; the four colour themes, contrast-tested. Light is SeniorLauncher's Light, the daylight twin of Dark: blue-grey page #E8EDF4, white cards with a #C3CEDD edge, navy text #14213D, a soft navy `OUTLINE` (#6F82A3) for outlined and helper buttons, Back, the call screen's outlined buttons, the contact page's tiles and the search and form fields, and `RED_TEXT` #951515 for red words; in the other themes `OUTLINE` is their text colour and `RED_TEXT` their red, as before. `Ui.confirm` (every "Call X?") ignores Yes until it has been in front for 0.7 s (again after it gets the focus back), drops taps through another app's window (`filterTouchesWhenObscured`) and, on 12+, hides other apps' overlays while it shows (`HIDE_OVERLAY_WINDOWS`): another app can open the question, so it must not be able to time or disguise the tap on Yes. |
 | `NavBar` | Whether SeniorNav's Back & Home bar is visible: SeniorNav's read-only provider `content://app.phueber.seniornav.bar/state` (column `visible`, also 0 while automation pauses the bar), observed live while the Back button is attached; without that provider, whether its accessibility service is enabled. While the bar shows, the pinned Back button is hidden, since the bar already has Back and Home; also re-checked whenever a screen gets focus. Pure part unit tested. |
-| `Store` | Own lock flag with PIN salt/hash, and theme, in device-protected storage (direct boot); `locked()` is the launcher's lock or our own; `unlock(pin)` lifts both; the reset PIN (`Pin.RESET`) works for either. |
+| `Store` | Own lock flag with PIN salt/hash, theme and the search choice, in device-protected storage (direct boot); `locked()` is the launcher's lock or our own; `unlock(pin)` lifts both; the reset PIN (`Pin.RESET`) works for either. |
 | `LauncherLock` | Reads SeniorLauncher's lock, and lifts it with its PIN; when the launcher cannot answer, the last known value is used (while it is installed). |
 | `Pin` | PIN validation, salted hash, constant-time compare, and the fixed reset PIN. Same as SeniorAlert's. Pure. |
 | `Automation` | Pure: the automation actions and extras, lenient parsing of the string extras, which contact a name means and which of its numbers a number is (`sameNumber`). Unit tested. The phone's country comes in as `Automation.Home` (`Contacts.home`: network country, else SIM country, through `PhoneNumberUtils.formatNumberToE164`; Android has no public country-to-calling-code table). |
 | `AutomationActivity` | Invisible trampoline for CALL, OPEN_CONTACT, OPEN_DIALPAD, OPEN_CONTACTS: finds the contact off the main thread, opens the page / pad / list, closes. Never calls. |
-| `AutomationReceiver` | Broadcasts LOCK, UNLOCK, SET_THEME, through `Store` on a background thread (goAsync). |
+| `AutomationReceiver` | Broadcasts LOCK, UNLOCK, SET_THEME, SET_SEARCH, through `Store` on a background thread (goAsync). |
 | `CallControlReceiver` | Broadcasts ANSWER, HANG_UP, SPEAKER, LOUDER through `CallService`, guarded by ANSWER_PHONE_CALLS. |
 | `PersonWidget` | Widget: one person, one cell. Round photo or letter, the first name big; tap → their page with "Call …?". Deleted: "?" → the list. |
 | `FavouritesWidget` | Widget: as many favourites as whole rows fit its height, then "+N more" → the list; tap a row → "Call …?". Empty: "No favourites yet" → the list. |
-| `WidgetPickActivity` | The one-person widget's configuration: contacts, favourites first, search. Cancel = RESULT_CANCELED. Also reconfigure. |
+| `WidgetPickActivity` | The one-person widget's configuration: contacts, favourites first, search (always there: only the helper sees this screen). Cancel = RESULT_CANCELED. Also reconfigure. |
 | `PhoneWidgets` | What both widgets share: the remembered person (id + lookup key), coalesced refresh, ContentObserver, round pictures, taps. |
 | `ContactsChangedJob` | JobScheduler content trigger on the address book: redraws the widgets while the app is not running. |
 | `WidgetModel` | Pure: first name for the button, favourites order, how many rows fit a height (`fit`), the stored pick. Unit tested. |
@@ -255,13 +255,13 @@ storage permission. It is the Senior family's one format (`Backup`):
 
     {"format": "seniorphonekit-backup", "version": 1, "created": "2026-11-23T10:15:00Z",
      "apps": {"app.phueber.seniorphone": {"appVersion": "0.0.2", "settings":
-       {"theme": "DARK", "favourites": [{"name": "Maria Schmidt", "numbers": ["+49 171 2345678"]}]}}}}
+       {"theme": "DARK", "contactSearch": true, "favourites": [{"name": "Maria Schmidt", "numbers": ["+49 171 2345678"]}]}}}}
 
 SeniorLauncher's all-apps file has an entry per app; this app takes only its
 own. A newer `version` is refused, a broken file or a field of the wrong type
 too, with nothing changed.
 
-- **What.** The theme and the favourites, as name and numbers: contact ids
+- **What.** The theme, the search choice (missing in older files: on) and the favourites, as name and numbers: contact ids
   differ per phone, and the address book itself is not ours to copy (it
   moves with the Google account). Not the lock (a restore leaves it as it
   is) and not the one-person widget's pick (it belongs to a widget id, new

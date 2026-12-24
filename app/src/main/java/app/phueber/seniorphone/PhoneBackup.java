@@ -12,7 +12,7 @@ import java.util.Map;
  * find their contacts on this phone. Pure (no android.* imports), unit tested.
  *
  * <pre>
- * "settings": {"theme": "DARK",
+ * "settings": {"theme": "DARK", "contactSearch": true,
  *              "favourites": [{"name": "Maria Schmidt", "numbers": ["+49 171 2345678"]}]}
  * </pre>
  *
@@ -26,6 +26,7 @@ final class PhoneBackup {
     private PhoneBackup() {}
 
     static final String K_THEME = "theme";
+    static final String K_SEARCH = "contactSearch";
     static final String K_FAVOURITES = "favourites";
     static final String K_NAME = "name";
     static final String K_NUMBERS = "numbers";
@@ -50,6 +51,8 @@ final class PhoneBackup {
     /** The app's settings. */
     static final class Settings {
         final Palette.Theme theme;
+        /** The contact list's search field; missing in older files = shown. */
+        final boolean search;
         /**
          * Null when the file has none, e.g. saved while the app could not read
          * the contacts: then a restore leaves the favourites as they are. An
@@ -57,8 +60,9 @@ final class PhoneBackup {
          */
         final List<Favourite> favourites;
 
-        Settings(Palette.Theme theme, List<Favourite> favourites) {
+        Settings(Palette.Theme theme, boolean search, List<Favourite> favourites) {
             this.theme = theme;
+            this.search = search;
             this.favourites = favourites;
         }
     }
@@ -66,6 +70,7 @@ final class PhoneBackup {
     static Map<String, Object> toMap(Settings s) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put(K_THEME, s.theme.name());
+        m.put(K_SEARCH, s.search);
         if (s.favourites != null) {
             List<Object> list = new ArrayList<>();
             for (Favourite f : s.favourites) {
@@ -85,6 +90,7 @@ final class PhoneBackup {
         Palette.Theme theme = null;
         for (Palette.Theme t : Palette.Theme.values()) if (t.name().equals(themeName)) theme = t;
         if (theme == null) throw new Backup.Failure(Backup.ERROR_MALFORMED, "theme " + themeName);
+        boolean search = Backup.bool(m, K_SEARCH, true);
         List<Favourite> favourites = null;
         if (m.get(K_FAVOURITES) != null) {
             favourites = new ArrayList<>();
@@ -94,7 +100,7 @@ final class PhoneBackup {
                         Backup.strings(one, K_NUMBERS)));
             }
         }
-        return new Settings(theme, favourites);
+        return new Settings(theme, search, favourites);
     }
 
     /** A contact on this phone, as the matcher needs it. */

@@ -1,6 +1,7 @@
 package app.phueber.seniorphone;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -22,12 +23,13 @@ public class PhoneBackupTest {
     }
 
     @Test public void roundTripThroughTheFile() throws Exception {
-        PhoneBackup.Settings s = new PhoneBackup.Settings(Palette.Theme.HIGH_CONTRAST, Arrays.asList(
+        PhoneBackup.Settings s = new PhoneBackup.Settings(Palette.Theme.HIGH_CONTRAST, false, Arrays.asList(
                 fav("Maria Schmidt", "+49 171 2345678", "030 1234567"), fav("Dr. Weber", "0221 98765")));
         String file = Backup.writeOne("2026-11-23T10:00:00Z", "app.phueber.seniorphone", "0.0.2",
                 PhoneBackup.toMap(s));
         PhoneBackup.Settings back = PhoneBackup.fromMap(Backup.settingsFor(file, "app.phueber.seniorphone"));
         assertEquals(Palette.Theme.HIGH_CONTRAST, back.theme);
+        assertFalse(back.search);
         assertEquals(2, back.favourites.size());
         assertEquals("Maria Schmidt", back.favourites.get(0).name);
         assertEquals(Arrays.asList("+49 171 2345678", "030 1234567"), back.favourites.get(0).numbers);
@@ -35,18 +37,19 @@ public class PhoneBackupTest {
     }
 
     @Test public void favouritesLeftOutStayLeftOut() throws Exception {
-        PhoneBackup.Settings s = new PhoneBackup.Settings(Palette.Theme.DARK, null);
+        PhoneBackup.Settings s = new PhoneBackup.Settings(Palette.Theme.DARK, true, null);
         Map<String, Object> m = PhoneBackup.toMap(s);
         assertTrue(!m.containsKey(PhoneBackup.K_FAVOURITES));
         assertNull(PhoneBackup.fromMap(m).favourites);
         PhoneBackup.Settings none = PhoneBackup.fromMap(
-                PhoneBackup.toMap(new PhoneBackup.Settings(Palette.Theme.DARK, Collections.emptyList())));
+                PhoneBackup.toMap(new PhoneBackup.Settings(Palette.Theme.DARK, true, Collections.emptyList())));
         assertTrue(none.favourites.isEmpty());
     }
 
     @Test public void missingFieldsTakeDefaults() throws Exception {
         PhoneBackup.Settings s = PhoneBackup.fromMap(new LinkedHashMap<>());
         assertEquals(Palette.Theme.LIGHT, s.theme);
+        assertTrue(s.search); // a file from before the setting
         assertNull(s.favourites);
         Map<String, Object> m = new LinkedHashMap<>();
         Map<String, Object> f = new LinkedHashMap<>();
@@ -59,7 +62,7 @@ public class PhoneBackupTest {
 
     @Test public void wrongTypesAreMalformed() {
         Object[][] bad = {
-                {"theme", 3L}, {"theme", "PURPLE"}, {"favourites", "Maria"},
+                {"theme", 3L}, {"theme", "PURPLE"}, {"contactSearch", "off"}, {"contactSearch", 0L}, {"favourites", "Maria"},
                 {"favourites", Arrays.asList("Maria")},
                 {"favourites", Arrays.asList(Collections.singletonMap("name", 5L))},
                 {"favourites", Arrays.asList(Collections.singletonMap("numbers", "0171"))},

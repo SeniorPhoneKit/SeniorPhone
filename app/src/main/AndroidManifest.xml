@@ -252,6 +252,7 @@
                 <action android:name="app.phueber.seniorphone.action.LOCK" />
                 <action android:name="app.phueber.seniorphone.action.UNLOCK" />
                 <action android:name="app.phueber.seniorphone.action.SET_THEME" />
+                <action android:name="app.phueber.seniorphone.action.SET_SEARCH" />
             </intent-filter>
         </receiver>
 

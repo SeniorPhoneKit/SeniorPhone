@@ -58,6 +58,9 @@ Needs Android 8.0 or newer and a phone with a SIM card.
 - Tap the star next to a person to make them a favourite; they move to the top.
 - **New contact** adds a person; on their page, **Edit** and **Delete**.
 - **Settings → Colours**: Light, Dark, High contrast or Colourful.
+- **Settings → Search in contacts**: Off hides the search field, for someone
+  who struggles with the keyboard. Everyone is still in the list; make the
+  people called most often favourites.
 - **Lock**: locking the home screen (SeniorLauncher: Settings → Lock) locks
   the phone too. Afterwards the favourites stay as they are, and nobody can be
   added, changed or deleted by accident. Calling still works. To unlock, hold
@@ -68,8 +71,8 @@ Needs Android 8.0 or newer and a phone with a SIM card.
 
 ## Backup (for the helper)
 
-**Settings → Backup → Save settings to a file** keeps the colours and the
-favourites in a file you choose (Downloads, Google Drive, …).
+**Settings → Backup → Save settings to a file** keeps the colours, the
+search choice and the favourites in a file you choose (Downloads, Google Drive, …).
 **Load settings from a file** puts them back, after a reset or on a new
 phone: it asks "Replace the current settings with the ones from the file?"
 first. Favourites are saved as name and phone numbers, not the contacts
@@ -108,7 +111,7 @@ forwarding) is ignored; such codes can only be typed on the number pad.
 | Activity | `CALL` | `number` or `name` | Opens the person's page (or the number pad) and asks "Call …?". |
 | Activity | `OPEN_CONTACT` | `name` or `number` | Opens the person's page; if no one or several match, the list searched for the name. |
 | Activity | `OPEN_DIALPAD` | `number` (optional) | Opens the number pad, with the number typed in. |
-| Activity | `OPEN_CONTACTS` | `name` (optional) | Opens the contact list, searched for the name. |
+| Activity | `OPEN_CONTACTS` | `name` (optional) | Opens the contact list, searched for the name (all contacts while the search is switched off). |
 | Broadcast | `ANSWER` | – | Answers the ringing call. * |
 | Broadcast | `HANG_UP` | – | Declines the ringing call, or hangs up. * |
 | Broadcast | `SPEAKER` | `state`: `on`, `off`, `toggle` (default) | Speaker on or off. * |
@@ -116,6 +119,7 @@ forwarding) is ignored; such codes can only be typed on the number pad.
 | Broadcast | `LOCK` | `pin` (4–8 digits) | Locks with this PIN. Only without SeniorLauncher (lock the home screen instead) and only while unlocked. |
 | Broadcast | `UNLOCK` | `pin` | Unlocks with the PIN or the reset PIN; also the home screen's lock. |
 | Broadcast | `SET_THEME` | `theme`: `light`, `dark`, `high_contrast`, `colourful` | Changes the colours. |
+| Broadcast | `SET_SEARCH` | `search`: `on`, `off` | Shows or hides the search field in the contact list. |
 
 \* Only from apps that hold the permission to answer phone calls
 (`ANSWER_PHONE_CALLS`). Without a call they do nothing. A name matches when
@@ -186,6 +190,9 @@ Benötigt Android 8.0 oder neuer und ein Telefon mit SIM-Karte.
 - **Neuer Kontakt** legt eine Person an; auf ihrer Seite **Ändern** und
   **Löschen**.
 - **Einstellungen → Farben**: Hell, Dunkel, Hoher Kontrast oder Bunt.
+- **Einstellungen → Suche in Kontakten**: Aus blendet das Suchfeld aus, für
+  jemanden, der mit der Tastatur nicht zurechtkommt. Alle bleiben in der Liste;
+  machen Sie die am häufigsten Angerufenen zu Favoriten.
 - **Sperren**: Wird die Startseite gesperrt (SeniorLauncher: Einstellungen →
   Sperren), ist auch das Telefon gesperrt. Danach bleiben die Favoriten, wie sie
   sind, und niemand kann aus Versehen hinzugefügt, geändert oder gelöscht
@@ -198,7 +205,7 @@ Benötigt Android 8.0 oder neuer und ein Telefon mit SIM-Karte.
 ### Sicherung (für Helfer)
 
 **Einstellungen → Sicherung → Einstellungen in eine Datei speichern** legt
-die Farben und die Favoriten in einer Datei ab, die Sie wählen (Downloads,
+die Farben, die Wahl zur Suche und die Favoriten in einer Datei ab, die Sie wählen (Downloads,
 Google Drive, …). **Einstellungen aus einer Datei laden** holt sie zurück,
 nach einem Zurücksetzen oder auf einem neuen Telefon; vorher kommt die Frage
 „Die aktuellen Einstellungen durch die aus der Datei ersetzen?“. Favoriten
@@ -242,7 +249,7 @@ eintippen.
 | Activity | `CALL` | `number` oder `name` | Öffnet die Seite der Person (oder das Tastenfeld) und fragt „… anrufen?“. |
 | Activity | `OPEN_CONTACT` | `name` oder `number` | Öffnet die Seite der Person; passt niemand oder mehrere, die Liste mit dem Namen gesucht. |
 | Activity | `OPEN_DIALPAD` | `number` (optional) | Öffnet das Tastenfeld, mit der Nummer schon eingetippt. |
-| Activity | `OPEN_CONTACTS` | `name` (optional) | Öffnet die Kontaktliste, nach dem Namen gesucht. |
+| Activity | `OPEN_CONTACTS` | `name` (optional) | Öffnet die Kontaktliste, nach dem Namen gesucht (alle Kontakte, wenn die Suche ausgeschaltet ist). |
 | Broadcast | `ANSWER` | – | Nimmt den klingelnden Anruf an. * |
 | Broadcast | `HANG_UP` | – | Lehnt den klingelnden Anruf ab oder legt auf. * |
 | Broadcast | `SPEAKER` | `state`: `on`, `off`, `toggle` (Standard) | Lautsprecher an oder aus. * |
@@ -250,6 +257,7 @@ eintippen.
 | Broadcast | `LOCK` | `pin` (4–8 Ziffern) | Sperrt mit dieser PIN. Nur ohne SeniorLauncher (dann die Startseite sperren) und nur, wenn nicht schon gesperrt. |
 | Broadcast | `UNLOCK` | `pin` | Entsperrt mit der PIN oder der Reset-PIN; auch die Sperre der Startseite. |
 | Broadcast | `SET_THEME` | `theme`: `light`, `dark`, `high_contrast`, `colourful` | Ändert die Farben. |
+| Broadcast | `SET_SEARCH` | `search`: `on`, `off` | Zeigt oder verbirgt das Suchfeld der Kontaktliste. |
 
 \* Nur von Apps, die Anrufe annehmen dürfen (`ANSWER_PHONE_CALLS`). Ohne
 Anruf passiert nichts. Ein Name passt, wenn er der Name des Kontakts ist

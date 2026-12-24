@@ -22,4 +22,8 @@
     <string name="settings_phone_explain">Opens the phone’s own settings, for example ringtone, volume, brightness and text size.</string>
     <string name="settings_lock_with_launcher_off">The phone app locks together with the home screen. To lock, go to the home screen: Settings → Lock. Then no contacts can be added and favourites stay as they are.</string>
     <string name="settings_lock_with_launcher_on">Locked together with the home screen. To unlock, press and hold the padlock and enter the PIN: on the contact list or on the home screen.</string>
+    <string name="settings_search">Search in contacts</string>
+    <string name="settings_search_on">On</string>
+    <string name="settings_search_off">Off</string>
+    <string name="settings_search_explain">Off hides the search field, so the keyboard never opens in the contact list.</string>
 </resources>

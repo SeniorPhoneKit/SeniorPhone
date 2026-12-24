@@ -4,7 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /**
- * The app's own settings: the lock flag with its PIN hash, and the colour theme. Contacts and
+ * The app's own settings: the lock flag with its PIN hash, the colour theme, and
+ * whether the contact list has its search field. Contacts and
  * favourites are not stored here: they live in the phone's address book
  * (ContactsContract, "starred"), so they are the same in every app and survive
  * a reinstall.
@@ -21,6 +22,7 @@ public final class Store {
     private static final String K_SALT = "pin_salt";
     private static final String K_HASH = "pin_hash";
     private static final String K_THEME = "theme";
+    static final String K_SEARCH = "contact_search";
 
     private final SharedPreferences prefs;
     private final Context app;
@@ -120,5 +122,14 @@ public final class Store {
     public synchronized void setTheme(Palette.Theme theme) {
         prefs.edit().putString(K_THEME, theme.name()).commit();
         PhoneWidgets.changed(app); // the widgets draw in the app's colours too
+    }
+
+    /** Whether the contact list shows its search field; off for a senior the keyboard only confuses. */
+    public synchronized boolean search() {
+        return prefs.getBoolean(K_SEARCH, true);
+    }
+
+    public synchronized void setSearch(boolean on) {
+        prefs.edit().putBoolean(K_SEARCH, on).commit();
     }
 }

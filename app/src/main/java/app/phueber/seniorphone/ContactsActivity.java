@@ -52,7 +52,8 @@ import java.util.Set;
 
 /**
  * What the senior sees first: every contact by name, favourites on top, then
- * A–Z under letter headers, with a search field (Bleta's contacts screen).
+ * A–Z under letter headers, with a search field (Bleta's contacts screen)
+ * unless the helper switched it off.
  * A tap on a name opens the contact page, which has the Call button.
  *
  * The helper sets the favourites with the star on the left of each row and
@@ -138,6 +139,7 @@ public final class ContactsActivity extends Activity {
         String q = intent != null ? intent.getStringExtra(EXTRA_SEARCH) : null;
         if (q == null || search == null) return;
         intent.removeExtra(EXTRA_SEARCH);
+        if (!store.search()) return; // no field to see or clear it in: show everyone
         search.setText(q.trim());
     }
 
@@ -178,6 +180,7 @@ public final class ContactsActivity extends Activity {
     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener storeListener =
             (prefs, key) -> {
                 if (store.theme() != shownTheme) recreate();
+                else if (Store.K_SEARCH.equals(key)) showContent();
                 else this.lockObserver.onChange(false);
             };
 
@@ -508,11 +511,15 @@ public final class ContactsActivity extends Activity {
         });
         // "Search" on the keyboard closes it, so the results can be seen.
         s.setOnEditorActionListener((v, actionId, event) -> {
-            InputMethodManager imm = getSystemService(InputMethodManager.class);
-            if (imm != null) imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
+            hideKeyboard(v);
             return true;
         });
         return s;
+    }
+
+    private void hideKeyboard(View v) {
+        InputMethodManager imm = getSystemService(InputMethodManager.class);
+        if (imm != null) imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
     }
 
     // ---------------------------------------------------------------- data
@@ -521,7 +528,15 @@ public final class ContactsActivity extends Activity {
     private void showContent() {
         boolean allowed = Contacts.canRead(this);
         permissionPanel.setVisibility(allowed ? View.GONE : View.VISIBLE);
-        search.setVisibility(allowed ? View.VISIBLE : View.GONE);
+        boolean searchable = store.search();
+        if (!searchable && search.length() > 0) {
+            search.setText(""); // or the contacts it left out would stay hidden
+        }
+        if (!searchable && search.hasFocus()) {
+            hideKeyboard(search);
+            search.clearFocus();
+        }
+        search.setVisibility(allowed && searchable ? View.VISIBLE : View.GONE);
         if (!allowed) {
             listView.setVisibility(View.GONE);
             status.setVisibility(View.GONE);

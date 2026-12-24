@@ -58,13 +58,13 @@ final class PhoneSettingsBackup {
                 favourites.add(new PhoneBackup.Favourite(i.name, own == null ? new ArrayList<>() : own));
             }
         }
-        PhoneBackup.Settings s = new PhoneBackup.Settings(store.theme(), favourites);
+        PhoneBackup.Settings s = new PhoneBackup.Settings(store.theme(), store.search(), favourites);
         return Backup.writeOne(BackupFiles.now(), c.getPackageName(), BackupFiles.appVersion(c),
                 PhoneBackup.toMap(s));
     }
 
     /**
-     * Replaces the theme and the favourites with the file's. All or nothing:
+     * Replaces the theme, the search choice and the favourites with the file's. All or nothing:
      * the file is read completely before anything changes, and refused while
      * locked or, when it has favourites, without the contacts permission.
      */
@@ -104,6 +104,7 @@ final class PhoneSettingsBackup {
             PhoneWidgets.changed(c);
         }
         if (s.theme != store.theme()) store.setTheme(s.theme);
+        if (s.search != store.search()) store.setSearch(s.search);
         return new Result(null, skipped);
     }
 

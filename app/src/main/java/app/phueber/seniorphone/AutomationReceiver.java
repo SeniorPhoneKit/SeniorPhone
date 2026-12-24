@@ -7,7 +7,7 @@ import android.util.Log;
 
 /**
  * The helper's settings by automation (see {@link Automation}): LOCK, UNLOCK,
- * SET_THEME. The lock is a guard rail against mistakes, not security, so these
+ * SET_THEME, SET_SEARCH. The lock is a guard rail against mistakes, not security, so these
  * work while locked, like the helper would. Store does the work, so the open
  * screens follow (they listen to Store) as if Settings had done it.
  *
@@ -22,19 +22,21 @@ public final class AutomationReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         String action = Automation.action(intent != null ? intent.getAction() : null,
-                Automation.LOCK, Automation.UNLOCK, Automation.SET_THEME);
+                Automation.LOCK, Automation.UNLOCK, Automation.SET_THEME,
+                Automation.SET_SEARCH);
         if (action == null) {
             Log.w(TAG, "unknown action");
             return;
         }
         String pin = intent.getStringExtra(Automation.EXTRA_PIN);
         String theme = intent.getStringExtra(Automation.EXTRA_THEME);
+        String search = intent.getStringExtra(Automation.EXTRA_SEARCH);
         Context app = context.getApplicationContext();
         PendingResult result = goAsync();
         // The launcher's lock is a content provider call and Store commits to disk.
         new Thread(() -> {
             try {
-                run(app, action, pin == null ? null : pin.trim(), theme);
+                run(app, action, pin == null ? null : pin.trim(), theme, search);
             } catch (Throwable t) {
                 Log.e(TAG, action, t);
             } finally {
@@ -43,7 +45,7 @@ public final class AutomationReceiver extends BroadcastReceiver {
         }, "automation").start();
     }
 
-    private static void run(Context c, String action, String pin, String theme) {
+    private static void run(Context c, String action, String pin, String theme, String search) {
         Store store = new Store(c);
         if (Automation.LOCK.equals(action)) {
             if (!Pin.isValid(pin)) {
@@ -61,6 +63,10 @@ public final class AutomationReceiver extends BroadcastReceiver {
             Palette.Theme t = Automation.parseTheme(theme);
             if (t == null) Log.w(TAG, "SET_THEME: unknown theme");
             else store.setTheme(t);
+        } else if (Automation.SET_SEARCH.equals(action)) {
+            Boolean on = Automation.parseOnOff(search);
+            if (on == null) Log.w(TAG, "SET_SEARCH needs extra search=on or search=off");
+            else store.setSearch(on);
         }
     }
 }

@@ -15,7 +15,7 @@ import java.util.Locale;
  *    OPEN_CONTACTS. A screen must appear; CALL only asks "Call X?".
  *  - CallControlReceiver (broadcast, sender needs ANSWER_PHONE_CALLS):
  *    ANSWER, HANG_UP, SPEAKER, LOUDER.
- *  - AutomationReceiver (broadcast): LOCK, UNLOCK, SET_THEME.
+ *  - AutomationReceiver (broadcast): LOCK, UNLOCK, SET_THEME, SET_SEARCH.
  */
 final class Automation {
     private static final String A = "app.phueber.seniorphone.action.";
@@ -44,12 +44,15 @@ final class Automation {
     static final String UNLOCK = A + "UNLOCK";
     /** Colour theme (extra theme: light, dark, high_contrast, colourful). */
     static final String SET_THEME = A + "SET_THEME";
+    /** Show or hide the search field of the contact list (extra search: on or off). */
+    static final String SET_SEARCH = A + "SET_SEARCH";
 
     static final String EXTRA_NUMBER = "number";
     static final String EXTRA_NAME = "name";
     static final String EXTRA_STATE = "state";
     static final String EXTRA_PIN = "pin";
     static final String EXTRA_THEME = "theme";
+    static final String EXTRA_SEARCH = "search";
 
     enum Speaker { ON, OFF, TOGGLE }
 
@@ -61,6 +64,13 @@ final class Automation {
         String a = action.trim();
         for (String k : known) if (k.equalsIgnoreCase(a)) return k;
         return null;
+    }
+
+    /** on/true/1/yes or off/false/0/no; missing or anything else null (a setting needs a clear word). */
+    static Boolean parseOnOff(String s) {
+        if (s == null || s.trim().isEmpty()) return null;
+        Speaker v = parseSpeaker(s);
+        return v == null || v == Speaker.TOGGLE ? null : v == Speaker.ON;
     }
 
     /** on/true/1/yes, off/false/0/no, toggle; missing or blank = toggle; anything else null. */
