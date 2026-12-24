@@ -5,7 +5,8 @@ A very simple phone for Android, made for seniors.
 Big names, favourites at the top, one big green Call button. When someone
 calls, the whole screen shows who it is, with a huge **Answer** button.
 
-English and German. The app follows the phone's language.
+English and German. What the senior sees is also in French, Italian,
+Portuguese, Spanish and Dutch. The app follows the phone's language.
 
 It puts two icons on the home screen: **Phone** (green handset) opens the
 number pad, **Contacts** (blue address book) opens the contact list.
@@ -145,6 +146,10 @@ Ein sehr einfaches Telefon für Android, gemacht für Senioren.
 Große Namen, Favoriten oben, ein großer grüner Knopf zum Anrufen. Wenn jemand
 anruft, zeigt der ganze Bildschirm, wer es ist, mit einem riesigen Knopf
 **Annehmen**.
+
+Deutsch und Englisch. Was die Seniorin oder der Senior sieht, gibt es auch auf
+Französisch, Italienisch, Portugiesisch, Spanisch und Niederländisch. Die App
+folgt der Sprache des Telefons.
 
 Es legt zwei Symbole auf die Startseite: **Telefon** (grüner Hörer) öffnet das
 Tastenfeld, **Kontakte** (blaues Adressbuch) öffnet die Kontaktliste.

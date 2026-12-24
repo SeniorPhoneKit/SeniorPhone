@@ -84,6 +84,8 @@ android {
     lint {
         abortOnError = true
         warningsAsErrors = false
+        // Most languages hold only the senior's texts; TranslationsTest checks them.
+        disable += "MissingTranslation"
     }
 }
 
