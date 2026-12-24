@@ -137,6 +137,11 @@ public final class CallActivity extends Activity implements CallService.Listener
         CallService.screenVisibilityChanged();
     }
 
+    /** On screen, or it will be as soon as the phone's screen is on again. */
+    static boolean showing() {
+        return started;
+    }
+
     /**
      * Whether the call screen is what the senior sees right now. With the
      * screen off it is not: a new ringing call then needs the full-screen

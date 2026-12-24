@@ -184,6 +184,10 @@ public final class CallService extends InCallService {
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable recheck = this::changed;
+    /** The call screen, left during a call, comes back after this long (CallReturn), and is looked after this often. */
+    private static final long COME_BACK_MS = 1000;
+    private boolean returning;
+    private final Runnable comeBack = this::comeBack;
     private PowerManager.WakeLock proximity;
 
     private final Call.Callback callback = new Call.Callback() {
@@ -592,7 +596,32 @@ public final class CallService extends InCallService {
             Entry p = primary();
             setProximity(p != null && CallState.proximityWanted(p.screen(), audioRoute()));
         } catch (Throwable t) { Log.e(TAG, "proximity", t); }
+        try {
+            if (!returning && hasLiveCall() && !CallActivity.showing()) {
+                returning = true;
+                main.postDelayed(comeBack, COME_BACK_MS);
+            }
+        } catch (Throwable t) { Log.e(TAG, "come back", t); }
         notifyListeners();
+    }
+
+    /**
+     * Left with Home during a call, with the home screen locked: back to Hang
+     * up. Goes on every second until the screen shows or no call is live, so
+     * it also comes back after the phone was at the ear, or if Android held
+     * the first start back.
+     */
+    private void comeBack() {
+        returning = false;
+        PowerManager pm = getSystemService(PowerManager.class);
+        KeyguardManager km = getSystemService(KeyguardManager.class);
+        CallReturn.Do next = CallReturn.next(hasLiveCall(), CallActivity.showing(),
+                pm == null || pm.isInteractive(), km != null && km.isKeyguardLocked(),
+                () -> LauncherLock.locked(this));
+        if (next == CallReturn.Do.STOP) return;
+        if (next == CallReturn.Do.OPEN) openScreen(this);
+        returning = true;
+        main.postDelayed(comeBack, COME_BACK_MS);
     }
 
     private static void notifyListeners() {

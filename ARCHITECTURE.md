@@ -36,6 +36,7 @@ settings (see Backup).
 | `CallActivity` | The call screen: incoming (Answer / Decline), calling and connected (Hang up, Speaker, Louder), ended. Over the lock screen. No mute and no keypad, on purpose (too many buttons for a senior): hotline menus cannot be answered, and Telecom's `onBringToForeground(showDialpad)` just opens the screen. If a headset or another app has muted the call, a "Microphone is off" button appears above the others and switches it back on, so a call is never stuck muted. |
 | `CallNotifier` | The incoming-call notification (full screen, Answer / Decline) and the ongoing one (Hang up). |
 | `CallActionReceiver` | Decline and Hang up from the notifications. After a process restart (Telecom has not bound the call service in this process yet), a tap is kept for 3 s and applied when the call arrives; otherwise a tap that finds no call only removes the notification, so it can never end the next call. |
+| `CallReturn` | Pure: whether the call screen, left during a call, opens again. Unit tested. |
 | `MissedCalls` | Receiver for Telecom's `ACTION_SHOW_MISSED_CALLS_NOTIFICATION` (as the phone app, Telecom leaves the notification to us): one big notification, title = caller's name or number, text "Missed call · 14:05" (reads well on SeniorLauncher's notification card), newest missed call from the call log. Tap: the person's page (over the list) or the pad with the number; Call back: the same with "Call …?". Opening, Call back or swiping tells Telecom they were seen (`cancelMissedCallsNotification`). Only our own notification can do that: the swipe goes to the non-exported `MissedCalls.Seen` (the exported `MissedCalls` only takes Telecom's broadcast), and the pad and the list honour the "seen" extra only when started through the non-exported aliases `MissedCallDial` / `MissedCallList` (or on the non-exported contact page), so another app cannot silently clear the missed calls. The call-log VIEW intent (`vnd.android.cursor.dir/calls`) opens the contact list: there is no call-log screen. |
 | `CallState` | Pure: Telecom states to screens, which call gets the screen (never a conference participant: the conference call does, so Hang up ends all of it), why a call ended, the timer text. Unit tested. |
 | `Role` | Asks once per start to become the phone app; Settings shows the state. |
@@ -88,6 +89,13 @@ This is the part that must never fail.
   was there before never lands on Hang up. Calling and connected have the
   same buttons in the same places, so the other side answering does not
   restart that pause.
+- With SeniorLauncher locked, a call screen that was left (Home) comes back
+  after a second, as long as a call is live (`CallService.comeBack`,
+  `CallReturn`): Hang up must not be lost, least of all with SeniorNav
+  blocking the pull-down. The lock is read at that moment. Not with the
+  screen off (at the ear), and not over Android's own lock screen, where the
+  notification has Hang up and the emergency dialer opens. Unlocked, without
+  SeniorLauncher, or with only this app's own lock, it stays away as before.
 - Back does nothing during a call. While a call is on, the contact list,
   the number pad and a contact page show a green "Back to the call"
   (`CallBanner`, following `CallService` while the screen is started, so it

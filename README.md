@@ -31,7 +31,8 @@ number pad, **Contacts** (blue address book) opens the contact list.
 - **During a call**: who you are talking to, how long, a big red **Hang up**,
   **Speaker** and **Louder**. Nothing else to press, so there is no way to
   type "press 1 for …" in the menu of a hotline.
-  Left the call screen? Contacts, the number pad and a person's page show a
+  With the home screen locked, this screen comes back by itself when it was
+  left with Home. Otherwise: left the call screen? Contacts, the number pad and a person's page show a
   green **Back to the call**, and nobody else is called by mistake while the
   call is on.
 - **Missed call**: a notification with the caller's name and the time. Tap
@@ -153,7 +154,9 @@ Tastenfeld, **Kontakte** (blaues Adressbuch) öffnet die Kontaktliste.
 - **Während eines Gesprächs**: mit wem Sie sprechen, wie lange, ein großes rotes
   **Auflegen**, **Lautsprecher** und **Lauter**. Mehr Tasten gibt es nicht;
   „Drücken Sie die 1 für …“ im Sprachmenü einer Hotline lässt sich daher nicht
-  eintippen. Den Anrufbildschirm verlassen?
+  eintippen. Ist die Startseite gesperrt, kommt
+  dieser Bildschirm von selbst zurück, wenn er mit Start verlassen wurde. Sonst:
+  Den Anrufbildschirm verlassen?
   Kontakte, Tastenfeld und die Seite einer Person zeigen ein grünes
   **Zurück zum Anruf**, und während des Gesprächs wird niemand sonst
   versehentlich angerufen.
