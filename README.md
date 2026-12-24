@@ -29,8 +29,8 @@ number pad, **Contacts** (blue address book) opens the contact list.
   below it, a red **Decline**. It works on the lock screen too, also right
   after the phone was switched on (then with the number instead of the name).
 - **During a call**: who you are talking to, how long, a big red **Hang up**,
-  **Speaker**, **Louder**, **Microphone** (on or off, said in words) and
-  **Keypad**, a big pad for the menus of a hotline ("press 1 for …").
+  **Speaker** and **Louder**. Nothing else to press, so there is no way to
+  type "press 1 for …" in the menu of a hotline.
   Left the call screen? Contacts, the number pad and a person's page show a
   green **Back to the call**, and nobody else is called by mistake while the
   call is on.
@@ -152,9 +152,9 @@ Tastenfeld, **Kontakte** (blaues Adressbuch) öffnet die Kontaktliste.
   **Annehmen** und darunter ein rotes **Ablehnen**. Auch auf dem Sperrbildschirm,
   auch gleich nach dem Einschalten (dann mit der Nummer statt des Namens).
 - **Während eines Gesprächs**: mit wem Sie sprechen, wie lange, ein großes rotes
-  **Auflegen**, **Lautsprecher**, **Lauter**, **Mikrofon** (an oder aus, in
-  Worten) und **Tastatur**, ein großes Tastenfeld für Sprachmenüs einer
-  Hotline („drücken Sie die 1 für …“). Den Anrufbildschirm verlassen?
+  **Auflegen**, **Lautsprecher** und **Lauter**. Mehr Tasten gibt es nicht;
+  „Drücken Sie die 1 für …“ im Sprachmenü einer Hotline lässt sich daher nicht
+  eintippen. Den Anrufbildschirm verlassen?
   Kontakte, Tastenfeld und die Seite einer Person zeigen ein grünes
   **Zurück zum Anruf**, und während des Gesprächs wird niemand sonst
   versehentlich angerufen.
