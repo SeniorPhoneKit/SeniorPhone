@@ -201,7 +201,7 @@ Benötigt Android 8.0 oder neuer und ein Telefon mit SIM-Karte.
   SeniorLauncher (Einstellungen → Berühren) so ein, dass streifende oder sehr
   kurze Berührungen nichts bewirken; diese App richtet sich danach. Während
   eines Anrufs reicht bei jeder Taste immer ein normales Tippen, und das
-  Ziffernfeld ignoriert nur streifende Finger. Ohne SeniorLauncher zählt jedes
+  Tastenfeld ignoriert nur streifende Finger. Ohne SeniorLauncher zählt jedes
   Tippen.
 - **Sperren**: Wird die Startseite gesperrt (SeniorLauncher: Einstellungen →
   Sperren), ist auch das Telefon gesperrt. Danach bleiben die Favoriten, wie sie
