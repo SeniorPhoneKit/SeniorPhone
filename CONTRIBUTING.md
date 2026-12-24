@@ -82,8 +82,10 @@ build is unsigned; debug builds and tests are unaffected.
    release certificate below. A different certificate means the wrong key: do
    not publish.
 5. Commit as `Release <version>`, tag `v<version>` and attach the APK to a
-   GitHub release, renamed to `SeniorPhone-<version>.apk`. 0.0.x versions are
-   pre-releases. The release notes are for the people using the app: what
+   GitHub release, renamed to `SeniorPhone-<version>.apk`. Versions meant
+   for everybody are full releases from 0.1.0 on; SeniorLauncher's update
+   manager does not offer pre-releases. New features raise the middle number, fixes
+   alone the last one. The release notes are for the people using the app: what
    changed for them, in plain words, in English and German. Technical detail
    (signing, checksums, internals) stays in this file and in ARCHITECTURE.md;
    the same goes for the README.
