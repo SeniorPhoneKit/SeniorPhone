@@ -3,9 +3,9 @@
     <!-- Home-screen widgets. The labels are what the widget list shows, and what
          SeniorLauncher writes under a one-cell widget. -->
     <string name="widget_person_label">Call</string>
-    <string name="widget_person_description">One person: their picture and name, big. A tap calls them.</string>
+    <string name="widget_person_description">One person: their picture and name, big. A tap asks “Call …?” first.</string>
     <string name="widget_favourites_label">Favourites</string>
-    <string name="widget_favourites_description">Your favourites with picture and name. A tap calls.</string>
+    <string name="widget_favourites_description">Your favourites with picture and name. A tap asks “Call …?” first.</string>
 
     <!-- Choosing the person (WidgetPickActivity) -->
     <string name="widget_pick_title">Who should this button call?</string>

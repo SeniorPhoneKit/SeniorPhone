@@ -25,9 +25,7 @@ import android.util.Log;
  * One big notification: the caller's name (or number) as the title, so it
  * reads well on a home screen's notification card, and "Missed call · 14:05"
  * below. A tap opens the person's page (or the number pad with the number);
- * Call back calls at once, like Call in the app. Only a number from the call
- * log, though: one that came just with the broadcast could be another app's,
- * so that one is asked about first.
+ * Call back asks "Call Maria Schmidt?" first, like every call from the app.
  *
  * Opening it, Call back, or swiping it away tells Telecom the calls were
  * seen (cancelMissedCallsNotification), which also marks them read in the
@@ -87,7 +85,6 @@ public final class MissedCalls extends BroadcastReceiver {
     /** Background thread: who called last and when, then the notification. */
     private static void post(Context c, int count, String extraNumber) {
         String number = extraNumber;
-        boolean logged = false; // the number is from the call log, not just from the broadcast
         long when = System.currentTimeMillis();
         ContentResolver cr = c.getContentResolver();
         if (c.checkSelfPermission(Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED) {
@@ -97,10 +94,7 @@ public final class MissedCalls extends BroadcastReceiver {
                     null, CallLog.Calls.DATE + " DESC")) {
                 if (cur != null && cur.moveToFirst()) {
                     String n = cur.getString(0);
-                    if (n != null && !n.trim().isEmpty() && !n.startsWith("-")) { // "-1", "-2": a hidden number
-                        number = n;
-                        logged = true;
-                    }
+                    if (n != null && !n.trim().isEmpty()) number = n;
                     when = cur.getLong(1);
                 }
             } catch (RuntimeException e) {
@@ -150,33 +144,28 @@ public final class MissedCalls extends BroadcastReceiver {
                 .setShowWhen(true)
                 .setAutoCancel(true)
                 .setNumber(count)
-                .setContentIntent(open(c, contactId, number, Tap.SHOW, 1))
+                .setContentIntent(open(c, contactId, number, false, 1))
                 .setDeleteIntent(PendingIntent.getBroadcast(c, 2,
                         new Intent(c, Seen.class).setAction(ACTION_SEEN), immutable()));
         if (android.os.Build.VERSION.SDK_INT >= 31) b.setCategory(Notification.CATEGORY_MISSED_CALL);
         if (number != null) {
             b.addAction(new Notification.Action.Builder(
                     android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_contacts_call),
-                    c.getString(R.string.missed_call_back), open(c, contactId, number,
-                            logged ? Tap.CALL : Tap.ASK, 3)).build());
+                    c.getString(R.string.missed_call_back), open(c, contactId, number, true, 3)).build());
         }
         c.getSystemService(NotificationManager.class).notify(ID, b.build());
     }
 
-    /** What the opened screen does: only show, ask "Call …?", or call at once. */
-    private enum Tap { SHOW, ASK, CALL }
-
     /**
      * The person's page over the contact list, or the number pad with the
-     * number, and what it does then. Unknown caller: the list.
+     * number; ask: with the "Call …?" question. Unknown caller: the list.
      */
-    private static PendingIntent open(Context c, long contactId, String number, Tap tap, int code) {
+    private static PendingIntent open(Context c, long contactId, String number, boolean ask, int code) {
         if (contactId >= 0) {
             Intent page = new Intent(c, ContactActivity.class)
                     .putExtra(ContactActivity.EXTRA_ID, contactId)
                     .putExtra(EXTRA_SEEN, true);
-            if (tap == Tap.ASK) page.putExtra(ContactActivity.EXTRA_ASK_CALL, number);
-            if (tap == Tap.CALL) page.putExtra(ContactActivity.EXTRA_CALL_NOW, number);
+            if (ask) page.putExtra(ContactActivity.EXTRA_ASK_CALL, number);
             return PendingIntent.getActivities(c, code, ContactActivity.overList(c, page), immutable());
         }
         Intent i;
@@ -184,8 +173,7 @@ public final class MissedCalls extends BroadcastReceiver {
             i = new Intent().setClassName(c, ALIAS_DIAL).setAction(Intent.ACTION_DIAL)
                     .setData(Uri.fromParts("tel", number, null))
                     .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            if (tap == Tap.ASK) i.putExtra(DialActivity.EXTRA_ASK_CALL, true);
-            if (tap == Tap.CALL) i.putExtra(DialActivity.EXTRA_CALL_NOW, true);
+            if (ask) i.putExtra(DialActivity.EXTRA_ASK_CALL, true);
         } else {
             i = new Intent().setClassName(c, ALIAS_LIST);
         }
@@ -202,17 +190,12 @@ public final class MissedCalls extends BroadcastReceiver {
     static void seenFrom(Activity a, Intent intent) {
         if (intent == null || !intent.getBooleanExtra(EXTRA_SEEN, false)) return;
         intent.removeExtra(EXTRA_SEEN);
-        if (!fromNotification(a, intent)) return;
+        android.content.ComponentName cn = intent.getComponent();
+        String cls = cn != null && a.getPackageName().equals(cn.getPackageName()) ? cn.getClassName() : "";
+        if (!ALIAS_DIAL.equals(cls) && !ALIAS_LIST.equals(cls)
+                && !ContactActivity.class.getName().equals(cls)) return;
         cancel(a);
         clearInTelecom(a.getApplicationContext());
-    }
-
-    /** Whether the screen was started through a component no other app can start (see seenFrom). */
-    static boolean fromNotification(Activity a, Intent intent) {
-        android.content.ComponentName cn = intent != null ? intent.getComponent() : null;
-        String cls = cn != null && a.getPackageName().equals(cn.getPackageName()) ? cn.getClassName() : "";
-        return ALIAS_DIAL.equals(cls) || ALIAS_LIST.equals(cls)
-                || ContactActivity.class.getName().equals(cls);
     }
 
     /**

@@ -35,7 +35,7 @@ number pad, **Contacts** (blue address book) opens the contact list.
   green **Back to the call**, and nobody else is called by mistake while the
   call is on.
 - **Missed call**: a notification with the caller's name and the time. Tap
-  it for their page; **Call back** calls them.
+  it for their page; **Call back** asks "Call Maria Schmidt?" first.
 
 ## Install
 
@@ -81,9 +81,8 @@ Settings can save and load all Senior apps at once.
 ## Widgets on the home screen
 
 - **Call** (one person): one tile with a person's picture and first name.
-  When you add it, choose who it calls. A tap calls at once; if the
-  person has several numbers, it shows them to choose from.
-- **Favourites**: your favourites, one big row each. A tap calls, as above.
+  When you add it, choose who it calls. A tap asks "Call Maria Schmidt?".
+- **Favourites**: your favourites, one big row each. A tap asks "Call …?".
   It follows the stars in Contacts by itself. It shows as many whole rows as
   fit and never scrolls; when not all fit, the last line says "+3 more – tap
   to see all" and opens Contacts. Make it taller to see more.
@@ -159,7 +158,8 @@ Tastenfeld, **Kontakte** (blaues Adressbuch) öffnet die Kontaktliste.
   **Zurück zum Anruf**, und während des Gesprächs wird niemand sonst
   versehentlich angerufen.
 - **Verpasster Anruf**: eine Benachrichtigung mit Name und Uhrzeit. Antippen
-  öffnet die Seite der Person; **Zurückrufen** ruft sie an.
+  öffnet die Seite der Person; **Zurückrufen** fragt erst „Maria Schmidt
+  anrufen?“.
 
 ### Installieren
 
@@ -210,10 +210,10 @@ alle Senior-Apps auf einmal sichern und laden.
 ### Widgets auf der Startseite
 
 - **Anrufen** (eine Person): eine Kachel mit Bild und Vorname einer Person.
-  Beim Hinzufügen wählen Sie, wen sie anruft. Ein Tippen ruft sofort an;
-  hat die Person mehrere Nummern, werden sie zur Auswahl gezeigt.
-- **Favoriten**: Ihre Favoriten, jede Person eine große Zeile. Ein Tippen ruft
-  an, wie oben. Folgt von selbst den Sternen in den Kontakten. Es zeigt so
+  Beim Hinzufügen wählen Sie, wen sie anruft. Ein Tippen fragt
+  „Maria Schmidt anrufen?“.
+- **Favoriten**: Ihre Favoriten, jede Person eine große Zeile. Ein Tippen fragt
+  „… anrufen?“. Folgt von selbst den Sternen in den Kontakten. Es zeigt so
   viele ganze Zeilen, wie hineinpassen, und blättert nie; passen nicht alle,
   sagt die letzte Zeile „+3 weitere – tippen für alle“ und öffnet die
   Kontakte. Höher gemacht zeigt es mehr.

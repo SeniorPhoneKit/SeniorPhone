@@ -30,9 +30,9 @@ import android.widget.RemoteViews;
  * The app's own star, edit and delete also ask for a refresh directly. All of
  * these are coalesced into one redraw ({@link #changed}).
  *
- * A tap on a person opens their contact page, which calls at once
- * (ContactActivity.EXTRA_CALL_NOW); with several numbers it lets the senior
- * choose one.
+ * Every tap that leads to a call opens the contact page with the usual
+ * "Call Maria Schmidt?" question (ContactActivity.EXTRA_ASK_CALL), exactly
+ * like the automation CALL: a widget never places a call by itself.
  */
 final class PhoneWidgets {
     private static final String PREFS = "widgets";
@@ -149,14 +149,14 @@ final class PhoneWidgets {
     }
 
     /**
-     * The contact page, which calls at once (with several numbers it shows one
-     * Call per number instead), over a fresh contact list
-     * (ContactActivity.overList): the call is always to this person, and Back
-     * from the page goes to the list, not to an older page.
+     * The contact page with "Call …?" (with several numbers, the page itself
+     * is the question: one Call per number), over a fresh contact list
+     * (ContactActivity.overList): the question is always about this person,
+     * and Back from the page goes to the list, not to an older page.
      */
     private static Intent callIntent(Context c) {
         return new Intent(c, ContactActivity.class)
-                .putExtra(ContactActivity.EXTRA_CALL_NOW, "");
+                .putExtra(ContactActivity.EXTRA_ASK_CALL, "");
     }
 
     static PendingIntent call(Context c, int widgetId, long contactId) {

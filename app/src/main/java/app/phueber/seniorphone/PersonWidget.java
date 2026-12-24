@@ -10,8 +10,8 @@ import android.widget.RemoteViews;
 
 /**
  * The one-person widget: one launcher cell with the person's round picture and
- * first name, big. A tap opens their page, which calls at
- * once. The helper picks the person when adding it (WidgetPickActivity, also
+ * first name, big. A tap opens their page with "Call Maria?" (never a silent
+ * call). The helper picks the person when adding it (WidgetPickActivity, also
  * to change it later).
  *
  * The person is remembered by contact id and lookup key, so it survives the

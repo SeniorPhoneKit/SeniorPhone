@@ -39,8 +39,6 @@ public final class DialActivity extends Activity {
     private static final String STATE_NUMBER = "number";
     /** Automation's CALL for a number nobody in the address book has: ask "Call 0171…?" (boolean). */
     static final String EXTRA_ASK_CALL = "ask_call";
-    /** Call back on our missed-call notification: call the number it hands over at once (boolean). */
-    static final String EXTRA_CALL_NOW = "call_now";
     private static final int KEY_MIN_HEIGHT = 80;
     private static final int DIGIT_SP = 52;
     /** Pad rows keep this height instead of stretching over the whole screen. */
@@ -84,21 +82,9 @@ public final class DialActivity extends Activity {
             roleDialog = Role.askIfNeeded(this);
         }
         if (savedInstanceState == null) {
-            requestedCall(in);
+            MissedCalls.seenFrom(this, in);
+            askRequestedCall(in);
         }
-    }
-
-    private void requestedCall(Intent in) {
-        // This screen is exported: only our own notification may call without a question.
-        boolean ours = MissedCalls.fromNotification(this, in);
-        MissedCalls.seenFrom(this, in);
-        if (ours && in.getBooleanExtra(EXTRA_CALL_NOW, false)) {
-            in.removeExtra(EXTRA_CALL_NOW);
-            String n = fromIntent(in);
-            if (n != null && DialNumber.canCall(n)) Calls.place(this, n);
-            return;
-        }
-        askRequestedCall(in);
     }
 
     /**
@@ -133,7 +119,8 @@ public final class DialActivity extends Activity {
             number = n;
             update();
         }
-        requestedCall(intent);
+        MissedCalls.seenFrom(this, intent);
+        askRequestedCall(intent);
     }
 
     @Override

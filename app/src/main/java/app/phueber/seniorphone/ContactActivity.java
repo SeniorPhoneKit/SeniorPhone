@@ -31,7 +31,8 @@ import android.widget.Toast;
  * Call calls at once, without a "Call Maria Schmidt?" question: a second step
  * was one too many. Instead, Call ignores taps for a moment after the page
  * appears (a double tap in the contact list) and taps through another app's
- * window. Only automation's CALL still asks: no other app may start a call.
+ * window. A tap made outside the app (a widget, Call back on a missed call,
+ * automation's CALL) still asks: EXTRA_ASK_CALL.
  *
  * Locked, the bar has only Back: Edit and Delete are for the helper.
  */
@@ -39,16 +40,10 @@ public final class ContactActivity extends Activity {
     /** The aggregate contact id (ContactsContract.Contacts._ID), a long. */
     public static final String EXTRA_ID = "contact_id";
     /**
-     * Automation's CALL: once the page shows, ask "Call X?" for this number (a
+     * Widgets, Call back and automation's CALL: once the page shows, ask "Call X?" for this number (a
      * string; "" = the contact's only number). Asked once, never called directly.
      */
     static final String EXTRA_ASK_CALL = "ask_call";
-    /**
-     * A tap on a widget, or Call back: call this number at once (a string; ""
-     * = the contact's only number; with several, the page lets the senior
-     * choose). Safe because this page is not exported: only we can start it.
-     */
-    static final String EXTRA_CALL_NOW = "call_now";
     private static final int AVATAR_DP = 160;
 
     private Store store;
@@ -204,7 +199,6 @@ public final class ContactActivity extends Activity {
                 contact = c;
                 show(c);
                 askRequestedCall(c);
-                callNow(c);
             });
         });
     }
@@ -334,7 +328,7 @@ public final class ContactActivity extends Activity {
     }
 
     /**
-     * Automation asked to call: the question for the number it named, or for
+     * Asked to call from outside the app: the question for the number it named, or for
      * the only number. A number that is not one of the contact's is asked by
      * the number itself ("Call 0171 2345678?"), never by this contact's name:
      * the name would vouch for a number that is not theirs. With several numbers and none named, the page
@@ -357,21 +351,7 @@ public final class ContactActivity extends Activity {
         else askCall(name, several ? typeLabel(c.phones.get(i)) : null, c.phones.get(i).number);
     }
 
-    /** A widget or Call back asked for the call: see EXTRA_CALL_NOW. */
-    private void callNow(ContactInfo c) {
-        String want = getIntent().getStringExtra(EXTRA_CALL_NOW);
-        if (want == null) return;
-        getIntent().removeExtra(EXTRA_CALL_NOW); // once, not again after Edit or a recreate
-        if (want.isEmpty()) {
-            if (c.phones.size() == 1) Calls.place(this, c.phones.get(0).number);
-            return;
-        }
-        // The caller's number itself: a code with * or # is never dialled (fromOutside).
-        String n = DialNumber.fromOutside(want);
-        if (DialNumber.canCall(n)) Calls.place(this, n);
-    }
-
-    /** Automation's "Call {who}?" (who: a name, or the number itself), then the call to number. */
+    /** "Call {who}?" (who: a name, or the number itself), then the call to number. */
     private void askCall(String name, String type, String number) {
         dismissDialog();
         if (Calls.busy(this)) return;

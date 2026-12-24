@@ -2,9 +2,9 @@
 <resources>
     <!-- Widgets auf der Startseite -->
     <string name="widget_person_label">Anrufen</string>
-    <string name="widget_person_description">Eine Person: Bild und Name, groß. Ein Tippen ruft an.</string>
+    <string name="widget_person_description">Eine Person: Bild und Name, groß. Ein Tippen fragt zuerst „… anrufen?“.</string>
     <string name="widget_favourites_label">Favoriten</string>
-    <string name="widget_favourites_description">Ihre Favoriten mit Bild und Name. Ein Tippen ruft an.</string>
+    <string name="widget_favourites_description">Ihre Favoriten mit Bild und Name. Ein Tippen fragt zuerst „… anrufen?“.</string>
 
     <!-- Person auswählen (WidgetPickActivity) -->
     <string name="widget_pick_title">Wen soll dieser Knopf anrufen?</string>
