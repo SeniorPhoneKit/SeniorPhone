@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SeniorPhone smoke test, on an emulator (it simulates calls with "adb emu gsm"):
 #   - it becomes the default phone app and shows the contact list
+#   - on the number pad Call stays fully visible with a large Display size
 #   - a call out shows our call screen, and Hang up ends it
 #   - a call in, with the screen off, shows Answer; Answer connects it;
 #     the caller hanging up shows "Call ended"
@@ -21,6 +22,7 @@ NUMBER=5551234
 dialer() { SH dumpsys role | grep -A3 'name=android.app.role.DIALER' | sed -n 's/ *holders=//p' | head -1; }
 PREV_DIALER=$(dialer)
 cleanup() {
+  SH wm density reset >/dev/null 2>&1
   A emu gsm cancel $NUMBER >/dev/null 2>&1
   if [ -n "$PREV_DIALER" ] && [ "$PREV_DIALER" != "$PKG" ]; then
     SH cmd role add-role-holder android.app.role.DIALER "$PREV_DIALER" >/dev/null 2>&1
@@ -75,6 +77,23 @@ for p in READ_CONTACTS WRITE_CONTACTS CALL_PHONE READ_PHONE_STATE POST_NOTIFICAT
   SH pm grant "$PKG" android.permission.$p >/dev/null 2>&1; done
 SH am start -n "$PKG/.ContactsActivity" >/dev/null
 wait_text 'Number pad' && pass "contact list shown" || fail "contact list not shown"
+
+# With a large Display size (330dp wide) Call is still there in full, not scrolled away
+W=$(SH wm size | sed -n 's/.*: \([0-9]*\)x.*/\1/p' | tail -1); D=$((W * 160 / 330))
+SH wm density $D >/dev/null; sleep 2
+SH am start -a android.intent.action.DIAL -d tel:1 -n "$PKG/.DialActivity" >/dev/null
+wait_text 'Back' || fail "number pad not shown"
+python3 -I - "$XML" $D <<'PY' && pass "large display: Call fully visible, all keys without scrolling" || fail "large display: number pad does not fit"
+import sys, re, xml.etree.ElementTree as ET
+nodes = list(ET.parse(sys.argv[1]).getroot().iter('node'))
+def dp(n):
+    b = list(map(int, re.findall(r'\d+', n.get('bounds'))))
+    return (b[3] - b[1]) * 160 / int(sys.argv[2])
+call = [dp(n) for n in nodes if n.get('text') == 'Call']
+scrolls = any(n.get('scrollable') == 'true' for n in nodes)
+sys.exit(0 if call and call[0] >= 63 and not scrolls else 1)
+PY
+SH wm density reset >/dev/null; sleep 2
 
 # 2. Call out
 SH am start -a android.intent.action.CALL -d tel:$NUMBER >/dev/null

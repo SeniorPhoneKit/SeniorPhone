@@ -26,7 +26,8 @@ import android.widget.TextView;
 /**
  * The number pad: the typed number big on top with a square Delete (⌫) beside
  * it, twelve keys with only their big digit near the bottom (where the thumb is),
- * a big green Call, and Back. Also what other apps
+ * a big green Call, and Back. Call and Back never scroll: on a phone with a
+ * large Display size the keys get lower instead (PadFit). Also what other apps
  * open with "dial this number" (ACTION_DIAL / VIEW tel:), pre-filled.
  *
  * No gestures: every key is a plain tap. Two helper-ish long presses only,
@@ -41,8 +42,15 @@ public final class DialActivity extends Activity {
     static final String EXTRA_ASK_CALL = "ask_call";
     private static final int KEY_MIN_HEIGHT = 80;
     private static final int DIGIT_SP = 52;
-    /** Pad rows keep this height instead of stretching over the whole screen. */
+    /** Keys keep this height instead of stretching over the whole screen, */
     private static final int KEY_HEIGHT = 76;
+    /** and shrink down to this one before the pad scrolls. */
+    private static final int KEY_LOWEST = 44;
+    private static final int KEY_GAP = 8;
+    /** The typed number's share above the keys, with the matching contact in it, at least. */
+    private static final int NUMBER_MIN = 96;
+    /** Below this screen height (dp) Delete, Missed calls and Call are 64dp high, not 80. */
+    private static final int COMPACT_BELOW = 720;
     private static final int LETTERS_SP = 16;
     private static final int TONE_MS = 150;
     private static final String KEYS = "123456789*0#";
@@ -51,6 +59,9 @@ public final class DialActivity extends Activity {
     private Store store;
     private String number = "";
     private TextView display;
+    /** The number and, below it, the match; takes what the keys leave. */
+    private LinearLayout numberBox;
+    private final java.util.List<View> keyRows = new java.util.ArrayList<>();
     /** Below the number: whose it is, or a contact whose number starts with it (DialMatch). */
     private Button match;
     /** The address book's numbers, loaded in the background on every onResume; empty until then or without permission. */
@@ -247,6 +258,8 @@ public final class DialActivity extends Activity {
 
     private View build() {
         int p = Ui.dp(this, 16);
+        int big = getResources().getConfiguration().screenHeightDp < COMPACT_BELOW
+                ? Ui.BUTTON_HEIGHT : KEY_MIN_HEIGHT;
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setFitsSystemWindows(true);
@@ -292,10 +305,10 @@ public final class DialActivity extends Activity {
         // A square with only the backspace sign, so the number gets the width.
         // TalkBack still hears "Delete".
         delete = Ui.button(this, "", R.color.blue);
-        delete.setMinHeight(Ui.dp(this, KEY_MIN_HEIGHT));
-        delete.setMinimumHeight(Ui.dp(this, KEY_MIN_HEIGHT));
-        delete.setMinWidth(Ui.dp(this, KEY_MIN_HEIGHT));
-        delete.setMinimumWidth(Ui.dp(this, KEY_MIN_HEIGHT));
+        delete.setMinHeight(Ui.dp(this, big));
+        delete.setMinimumHeight(Ui.dp(this, big));
+        delete.setMinWidth(Ui.dp(this, big));
+        delete.setMinimumWidth(Ui.dp(this, big));
         delete.setPadding(0, 0, 0, 0);
         delete.setContentDescription(getString(R.string.dial_delete));
         icon(delete, R.drawable.ic_dial_backspace);
@@ -303,7 +316,7 @@ public final class DialActivity extends Activity {
         Drawable bs = delete.getCompoundDrawablesRelative()[0];
         int iconW = bs != null ? bs.getBounds().width() : 0;
         delete.setCompoundDrawablePadding(0);
-        delete.setPaddingRelative((Ui.dp(this, KEY_MIN_HEIGHT) - iconW) / 2, 0, 0, 0);
+        delete.setPaddingRelative((Ui.dp(this, big) - iconW) / 2, 0, 0, 0);
         TouchGuard.rule(delete, Touch.Rule.SLIDE_ONLY);
         delete.setOnClickListener(v -> {
             number = DialNumber.deleteLast(number);
@@ -316,78 +329,111 @@ public final class DialActivity extends Activity {
         });
         longPressLabel(delete, getString(R.string.dial_delete_all));
         missed = new MissedButton(this);
+        missed.view.getChildAt(0).setMinimumHeight(Ui.dp(this, big)); // taller at a huge font size
         top.addView(missed.view, new LinearLayout.LayoutParams(
-                Ui.dp(this, 124), Ui.dp(this, KEY_MIN_HEIGHT)));
+                Ui.dp(this, 124), ViewGroup.LayoutParams.WRAP_CONTENT));
         top.addView(new View(this), new LinearLayout.LayoutParams(0, 0, 1)); // Delete stays at the end
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
-                Ui.dp(this, KEY_MIN_HEIGHT), Ui.dp(this, KEY_MIN_HEIGHT));
+                Ui.dp(this, big), Ui.dp(this, big));
         top.addView(delete, dlp);
         page.addView(top);
 
-        // The pad and Call. Each row is at least KEY_MIN_HEIGHT and they share
-        // any spare height; on a very small screen the pad scrolls instead of
-        // shrinking the keys.
-        // The pad sits at the bottom, just above Back where the thumb is; spare
-        // height goes to the number above it. A ScrollView still, so a very
-        // small screen or a huge font scrolls instead of clipping keys.
-        ScrollView scroll = new ScrollView(this);
+        // The number and the keys. The keys sit at the bottom, just above Call
+        // where the thumb is, and spare height goes to the number. When there
+        // is too little, the keys get lower (fit). A ScrollView still, for a
+        // screen so small that even the lowest keys do not fit.
+        ScrollView scroll = new ScrollView(this) {
+            @Override protected void onMeasure(int width, int height) {
+                fit(View.MeasureSpec.getSize(height));
+                super.onMeasure(width, height);
+            }
+        };
         scroll.setFillViewport(true);
         LinearLayout pad = new LinearLayout(this);
         pad.setOrientation(LinearLayout.VERTICAL);
-        pad.setGravity(Gravity.BOTTOM);
-        pad.setPadding(p - Ui.dp(this, 4), 0, p - Ui.dp(this, 4), Ui.dp(this, 8));
-        // The number fills the spare height above the keys, centred in it.
-        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1);
-        nlp.setMargins(Ui.dp(this, 4), 0, Ui.dp(this, 4), Ui.dp(this, 8));
-        display.setMinHeight(Ui.dp(this, KEY_MIN_HEIGHT));
-        pad.addView(display, nlp);
+        pad.setPadding(p - Ui.dp(this, 4), 0, p - Ui.dp(this, 4), 0);
+        numberBox = new LinearLayout(this);
+        numberBox.setOrientation(LinearLayout.VERTICAL);
+        numberBox.setPadding(Ui.dp(this, 4), 0, Ui.dp(this, 4), Ui.dp(this, 4));
+        numberBox.addView(display, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        // The match takes its room from the number, never from the keys: they
+        // must not move while someone types.
         match = Ui.outlined(this, "");
         match.setVisibility(View.GONE);
         match.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        mlp.setMargins(Ui.dp(this, 4), 0, Ui.dp(this, 4), Ui.dp(this, 8));
-        pad.addView(match, mlp);
+        match.setMinHeight(0);
+        match.setMinimumHeight(0);
+        match.setPadding(Ui.dp(this, 12), Ui.dp(this, 2), Ui.dp(this, 12), Ui.dp(this, 2));
+        match.setMaxLines(2);
+        match.setEllipsize(TextUtils.TruncateAt.END);
+        match.setAutoSizeTextTypeUniformWithConfiguration(Ui.dp(this, 14),
+                sp(Ui.TEXT_BUTTON), 1, TypedValue.COMPLEX_UNIT_PX);
+        numberBox.addView(match, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, Ui.BUTTON_HEIGHT)));
+        pad.addView(numberBox, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, NUMBER_MIN)));
         for (int row = 0; row < 4; row++) {
             LinearLayout r = new LinearLayout(this);
             r.setOrientation(LinearLayout.HORIZONTAL);
-            // A minimum, not a fixed height: at a large font scale the keys grow
-            // instead of clipping their digit and letters.
-            r.setMinimumHeight(Ui.dp(this, KEY_HEIGHT + 8));
             for (int col = 0; col < 3; col++) {
                 LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(
                         0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
                 klp.setMargins(Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4));
                 r.addView(key(KEYS.charAt(row * 3 + col)), klp);
             }
+            keyRows.add(r);
             pad.addView(r, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT));
+                    Ui.dp(this, KEY_HEIGHT + KEY_GAP)));
         }
 
         call = Ui.button(this, getString(R.string.call), R.color.green);
-        call.setMinHeight(Ui.dp(this, KEY_MIN_HEIGHT));
-        call.setMinimumHeight(Ui.dp(this, KEY_MIN_HEIGHT));
+        call.setMinHeight(Ui.dp(this, big));
+        call.setMinimumHeight(Ui.dp(this, big));
         call.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28);
         icon(call, R.drawable.ic_dial_call);
         call.setOnClickListener(v -> {
             if (android.os.SystemClock.uptimeMillis() < guardUntil) return;
             if (DialNumber.canCall(number)) Calls.place(this, number);
         });
-        LinearLayout.LayoutParams clp = Ui.fullWidth(this, 8);
-        clp.setMarginStart(Ui.dp(this, 4));
-        clp.setMarginEnd(Ui.dp(this, 4));
-        pad.addView(call, clp);
-
         scroll.addView(pad);
         page.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        // Below the scrolling part, so it is always there in full.
+        LinearLayout.LayoutParams clp = Ui.fullWidth(this, 4);
+        clp.setMarginStart(p);
+        clp.setMarginEnd(p);
+        clp.bottomMargin = Ui.dp(this, 8);
+        page.addView(call, clp);
 
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         blp.setMargins(p, Ui.dp(this, 4), p, Ui.dp(this, 12));
         page.addView(Ui.backButton(this), blp);
         return page;
+    }
+
+    /** Sizes the keys and the number for this height; runs before each measuring of the pad. */
+    private void fit(int viewport) {
+        int gap = Ui.dp(this, KEY_GAP);
+        int least = Ui.dp(this, NUMBER_MIN);
+        int key = PadFit.key(viewport, least, gap, Ui.dp(this, KEY_LOWEST), Ui.dp(this, KEY_HEIGHT));
+        int number = PadFit.number(viewport, key, gap, least);
+        for (View row : keyRows) setHeight(row, key + gap);
+        setHeight(numberBox, number);
+        setHeight(match, Math.min(Ui.dp(this, 88), number / 2));
+    }
+
+    private static void setHeight(View v, int px) {
+        ViewGroup.LayoutParams lp = v.getLayoutParams();
+        if (lp.height == px) return;
+        lp.height = px;
+        v.setLayoutParams(lp);
+    }
+
+    private int sp(float v) {
+        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v,
+                getResources().getDisplayMetrics()));
     }
 
     /**
@@ -397,7 +443,6 @@ public final class DialActivity extends Activity {
      */
     private View key(char c) {
         android.widget.FrameLayout k = keyView(this, c, DIGIT_SP);
-        k.setMinimumHeight(Ui.dp(this, KEY_HEIGHT));
 
         if (c == '0') {
             TextView hint = Ui.bold(this, "+", LETTERS_SP + 6);
@@ -442,6 +487,11 @@ public final class DialActivity extends Activity {
         TextView digit = Ui.bold(ctx, String.valueOf(c), digitSp);
         digit.setGravity(Gravity.CENTER);
         digit.setIncludeFontPadding(false);
+        digit.setMaxLines(1);
+        // Its full size, or what a lowered key has room for.
+        digit.setAutoSizeTextTypeUniformWithConfiguration(Ui.dp(ctx, 24), Math.max(Ui.dp(ctx, 25),
+                Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, digitSp,
+                        ctx.getResources().getDisplayMetrics()))), 1, TypedValue.COMPLEX_UNIT_PX);
         digit.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         k.addView(digit, new android.widget.FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
