@@ -154,6 +154,7 @@ public final class DialActivity extends Activity {
     protected void onResume() {
         super.onResume();
         LauncherTouch.follow(this);
+        LauncherTheme.follow(this);
         guardUntil = android.os.SystemClock.uptimeMillis() + Ui.TOUCH_GUARD_MS;
         if (store.theme() != theme) {
             recreate(); // the helper changed the colours meanwhile

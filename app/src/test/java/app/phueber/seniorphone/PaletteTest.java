@@ -127,6 +127,12 @@ public class PaletteTest {
         assertEquals(Palette.tileColor(0), Palette.tileColor(Palette.tileColorCount()));
     }
 
+    @Test public void findKnowsOnlyItsOwnNames() {
+        assertEquals(Theme.COLOURFUL, Palette.find("COLOURFUL"));
+        org.junit.Assert.assertNull(Palette.find("PURPLE")); // a newer launcher's: keep ours
+        org.junit.Assert.assertNull(Palette.find(null));
+    }
+
     @Test public void parseFallsBackToLight() {
         assertEquals(Theme.LIGHT, Palette.parse(null));
         assertEquals(Theme.LIGHT, Palette.parse("PURPLE"));

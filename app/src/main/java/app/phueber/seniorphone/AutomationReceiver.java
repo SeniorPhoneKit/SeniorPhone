@@ -11,6 +11,7 @@ import android.util.Log;
  * work while locked, like the helper would. Store does the work, so the open
  * screens follow (they listen to Store) as if Settings had done it.
  *
+ * SET_THEME is ignored when SeniorLauncher shares its colours (LauncherTheme).
  * LOCK is ignored when SeniorLauncher is installed (one lock for the whole
  * phone, set on the home screen, as Settings explains) and while already
  * locked (it would silently replace the PIN the helper knows). UNLOCK lifts
@@ -62,6 +63,7 @@ public final class AutomationReceiver extends BroadcastReceiver {
         } else if (Automation.SET_THEME.equals(action)) {
             Palette.Theme t = Automation.parseTheme(theme);
             if (t == null) Log.w(TAG, "SET_THEME: unknown theme");
+            else if (LauncherTheme.sync(c)) Log.w(TAG, "SET_THEME ignored: SeniorLauncher's colours apply");
             else store.setTheme(t);
         } else if (Automation.SET_SEARCH.equals(action)) {
             Boolean on = Automation.parseOnOff(search);

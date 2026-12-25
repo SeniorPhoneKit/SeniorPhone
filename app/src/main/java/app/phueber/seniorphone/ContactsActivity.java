@@ -208,6 +208,7 @@ public final class ContactsActivity extends Activity {
     protected void onResume() {
         super.onResume();
         LauncherTouch.follow(this);
+        LauncherTheme.follow(this);
         if (store.theme() != shownTheme) {
             recreate(); // the helper picked other colours in Settings
             return;

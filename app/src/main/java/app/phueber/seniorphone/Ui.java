@@ -98,6 +98,7 @@ public final class Ui {
      */
     @SuppressWarnings("deprecation") // bar colours: still honoured below Android 15
     public static Palette.Theme applyTheme(Activity a) {
+        LauncherTheme.follow(a); // first, so the screen is not drawn twice
         Palette.Theme t = theme = new Store(a).theme();
         int page = Palette.color(t, Palette.Role.PAGE);
         Window w = a.getWindow();

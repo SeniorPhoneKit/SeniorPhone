@@ -38,6 +38,7 @@ public final class SettingsActivity extends Activity {
     /** A restore's result, shown once the screen is rebuilt in the restored colours. */
     private String pendingResult;
     private Palette.Theme builtTheme;
+    private boolean coloursFromLauncher;
 
     private final TouchGuard touch = new TouchGuard(() -> TouchSetting.now(this));
 
@@ -77,24 +78,30 @@ public final class SettingsActivity extends Activity {
             content.addView(explanation(getString(R.string.settings_lock_explain)), Ui.fullWidth(this, 8));
         }
 
-        // Colours: a few fixed, tested themes, no free picker (see Palette).
-        // The chosen one is green with a tick; the others are outlined.
+        // Colours: SeniorLauncher's, when it shares them; a second choice here
+        // would only be overwritten. Else a few fixed, tested themes, no free
+        // picker (see Palette): the chosen one green with a tick, the others outlined.
         content.addView(heading(getString(R.string.settings_colours)), Ui.fullWidth(this, 36));
-        Palette.Theme current = store.theme();
-        for (Palette.Theme t : Palette.Theme.values()) {
-            String name = getString(themeName(t));
-            Button b = t == current
-                    ? Ui.button(this, getString(R.string.settings_colour_chosen, name), R.color.green)
-                    : Ui.outlined(this, name);
-            b.setSelected(t == current);
-            b.setOnClickListener(v -> {
-                if (t == store.theme()) return;
-                store.setTheme(t);
-                recreate(); // redraw this screen in the new colours at once
-            });
-            content.addView(b, Ui.fullWidth(this, 8));
+        coloursFromLauncher = LauncherTheme.read(this) != null;
+        if (coloursFromLauncher) {
+            content.addView(explanation(getString(R.string.settings_colours_with_launcher)), Ui.fullWidth(this, 8));
+        } else {
+            Palette.Theme current = store.theme();
+            for (Palette.Theme t : Palette.Theme.values()) {
+                String name = getString(themeName(t));
+                Button b = t == current
+                        ? Ui.button(this, getString(R.string.settings_colour_chosen, name), R.color.green)
+                        : Ui.outlined(this, name);
+                b.setSelected(t == current);
+                b.setOnClickListener(v -> {
+                    if (t == store.theme()) return;
+                    store.setTheme(t);
+                    recreate(); // redraw this screen in the new colours at once
+                });
+                content.addView(b, Ui.fullWidth(this, 8));
+            }
+            content.addView(explanation(getString(R.string.settings_colours_explain)), Ui.fullWidth(this, 8));
         }
-        content.addView(explanation(getString(R.string.settings_colours_explain)), Ui.fullWidth(this, 8));
 
         // The search field of the contact list; off where the keyboard is a hurdle.
         content.addView(heading(getString(R.string.settings_search)), Ui.fullWidth(this, 36));
@@ -260,6 +267,11 @@ public final class SettingsActivity extends Activity {
     protected void onResume() {
         super.onResume();
         LauncherTouch.follow(this);
+        LauncherTheme.follow(this);
+        if (store.theme() != builtTheme || coloursFromLauncher != (LauncherTheme.read(this) != null)) {
+            recreate(); // changed in SeniorLauncher, or it was installed or removed
+            return;
+        }
         showBackup();
         if (pendingResult != null) {
             show(pendingResult);

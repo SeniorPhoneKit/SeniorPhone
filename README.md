@@ -62,7 +62,8 @@ Needs Android 8.0 or newer and a phone with a SIM card.
 
 - Tap the star next to a person to make them a favourite; they move to the top.
 - **New contact** adds a person; on their page, **Edit** and **Delete**.
-- **Settings → Colours**: Light, Dark, High contrast or Colourful.
+- **Settings → Colours**: Light, Dark, High contrast or Colourful. With
+  SeniorLauncher, the app takes over the colours chosen there.
 - **Settings → Search in contacts**: Off hides the search field, for someone
   who struggles with the keyboard. Everyone is still in the list; make the
   people called most often favourites.
@@ -127,7 +128,7 @@ forwarding) is ignored; such codes can only be typed on the number pad.
 | Broadcast | `LOUDER` | – | Call one step louder. * |
 | Broadcast | `LOCK` | `pin` (4–8 digits) | Locks with this PIN. Only without SeniorLauncher (lock the home screen instead) and only while unlocked. |
 | Broadcast | `UNLOCK` | `pin` | Unlocks with the PIN or the reset PIN; also the home screen's lock. |
-| Broadcast | `SET_THEME` | `theme`: `light`, `dark`, `high_contrast`, `colourful` | Changes the colours. |
+| Broadcast | `SET_THEME` | `theme`: `light`, `dark`, `high_contrast`, `colourful` | Changes the colours. Ignored with SeniorLauncher: use its `SET_THEME`. |
 | Broadcast | `SET_SEARCH` | `search`: `on`, `off` | Shows or hides the search field in the contact list. |
 
 \* Only from apps that hold the permission to answer phone calls
@@ -204,7 +205,8 @@ Benötigt Android 8.0 oder neuer und ein Telefon mit SIM-Karte.
   sie rückt nach oben.
 - **Neuer Kontakt** legt eine Person an; auf ihrer Seite **Ändern** und
   **Löschen**.
-- **Einstellungen → Farben**: Hell, Dunkel, Hoher Kontrast oder Bunt.
+- **Einstellungen → Farben**: Hell, Dunkel, Hoher Kontrast oder Bunt. Mit
+  SeniorLauncher übernimmt die App die dort gewählten Farben.
 - **Einstellungen → Suche in Kontakten**: Aus blendet das Suchfeld aus, für
   jemanden, der mit der Tastatur nicht zurechtkommt. Alle bleiben in der Liste;
   machen Sie die am häufigsten Angerufenen zu Favoriten.
@@ -277,7 +279,7 @@ eintippen.
 | Broadcast | `LOUDER` | – | Gespräch eine Stufe lauter. * |
 | Broadcast | `LOCK` | `pin` (4–8 Ziffern) | Sperrt mit dieser PIN. Nur ohne SeniorLauncher (dann die Startseite sperren) und nur, wenn nicht schon gesperrt. |
 | Broadcast | `UNLOCK` | `pin` | Entsperrt mit der PIN oder der Reset-PIN; auch die Sperre der Startseite. |
-| Broadcast | `SET_THEME` | `theme`: `light`, `dark`, `high_contrast`, `colourful` | Ändert die Farben. |
+| Broadcast | `SET_THEME` | `theme`: `light`, `dark`, `high_contrast`, `colourful` | Ändert die Farben. Mit SeniorLauncher ohne Wirkung: dort `SET_THEME` nutzen. |
 | Broadcast | `SET_SEARCH` | `search`: `on`, `off` | Zeigt oder verbirgt das Suchfeld der Kontaktliste. |
 
 \* Nur von Apps, die Anrufe annehmen dürfen (`ANSWER_PHONE_CALLS`). Ohne

@@ -103,7 +103,8 @@ final class PhoneSettingsBackup {
             skipped.addAll(m.unmatched);
             PhoneWidgets.changed(c);
         }
-        if (s.theme != store.theme()) store.setTheme(s.theme);
+        // With SeniorLauncher its colours count, not the file's.
+        if (!LauncherTheme.sync(c) && s.theme != store.theme()) store.setTheme(s.theme);
         if (s.search != store.search()) store.setSearch(s.search);
         return new Result(null, skipped);
     }

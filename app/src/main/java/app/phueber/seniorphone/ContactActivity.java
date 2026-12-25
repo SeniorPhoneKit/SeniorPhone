@@ -130,6 +130,7 @@ public final class ContactActivity extends Activity {
     protected void onResume() {
         super.onResume();
         LauncherTouch.follow(this);
+        LauncherTheme.follow(this);
         if (store.theme() != shownTheme) {
             recreate();
             return;

@@ -10,6 +10,7 @@
     <string name="settings_colour_colourful">Bunt</string>
     <string name="settings_colour_chosen">%1$s ✓</string>
     <string name="settings_colours_explain">Wählen Sie, was am besten zu lesen ist: Hell, Dunkel, Hoher Kontrast (weiß auf schwarz) oder Bunt (jedes Kontaktbild in einer eigenen Farbe).</string>
+    <string name="settings_colours_with_launcher">Die Farben sind dieselben wie auf dem Startbildschirm. Ändern Sie sie in SeniorLauncher: Einstellungen → Farben.</string>
     <string name="settings_phone_app">Telefon-App</string>
     <string name="settings_phone_app_yes">Dies ist die Telefon-App ✓</string>
     <string name="settings_phone_app_no">Noch nicht die Telefon-App</string>

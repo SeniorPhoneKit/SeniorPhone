@@ -10,7 +10,8 @@ import android.provider.ContactsContract;
 
 /**
  * Keeps the widgets right while the app is not running: Android starts this
- * when the address book changes (a content-URI trigger, not a timer), it
+ * when the address book or SeniorLauncher's colours change (content-URI
+ * triggers, not a timer), it
  * redraws the widgets and waits for the next change. Only scheduled while a
  * widget is placed.
  */
@@ -21,13 +22,16 @@ public final class ContactsChangedJob extends JobService {
         try {
             JobScheduler js = c.getSystemService(JobScheduler.class);
             if (js == null) return;
-            js.schedule(new JobInfo.Builder(JOB_ID, new ComponentName(c, ContactsChangedJob.class))
+            JobInfo.Builder job = new JobInfo.Builder(JOB_ID, new ComponentName(c, ContactsChangedJob.class))
                     .addTriggerContentUri(new JobInfo.TriggerContentUri(
                             ContactsContract.Contacts.CONTENT_URI,
                             JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS))
                     .setTriggerContentUpdateDelay(1000)
-                    .setTriggerContentMaxDelay(10_000)
-                    .build());
+                    .setTriggerContentMaxDelay(10_000);
+            if (LauncherLock.present(c)) {
+                job.addTriggerContentUri(new JobInfo.TriggerContentUri(LauncherLock.STATE, 0));
+            }
+            js.schedule(job.build());
         } catch (RuntimeException e) {
             // no job scheduler, or too many jobs: the app's own refreshes remain
         }
@@ -42,6 +46,7 @@ public final class ContactsChangedJob extends JobService {
     public boolean onStartJob(JobParameters params) {
         Context app = getApplicationContext();
         Contacts.BACKGROUND.execute(() -> {
+            LauncherTheme.sync(app);
             PhoneWidgets.refreshNow(app);
             jobFinished(params, false);
             // A content trigger fires once; ask again for the next change.

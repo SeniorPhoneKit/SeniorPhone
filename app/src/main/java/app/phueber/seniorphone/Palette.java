@@ -107,10 +107,14 @@ final class Palette {
 
     /** Stored name to theme; anything unknown (or null) is LIGHT. */
     static Theme parse(String name) {
-        if (name != null) {
-            for (Theme t : Theme.values()) if (t.name().equals(name)) return t;
-        }
-        return Theme.LIGHT;
+        Theme t = find(name);
+        return t != null ? t : Theme.LIGHT;
+    }
+
+    /** The theme of this name, or null: none, or one only a newer SeniorLauncher knows. */
+    static Theme find(String name) {
+        for (Theme t : Theme.values()) if (t.name().equals(name)) return t;
+        return null;
     }
 
     /** WCAG 2 contrast ratio of two opaque colours, 1..21. */
