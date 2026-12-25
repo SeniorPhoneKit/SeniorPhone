@@ -63,6 +63,9 @@ public final class DialActivity extends Activity {
     private android.app.Dialog roleDialog;
     private android.app.Dialog callDialog;
     private CallBanner callBanner;
+    private MissedButton missed;
+    /** Call ignores taps until then: the second tap of a double tap in the missed calls would call. */
+    private long guardUntil;
 
     private final TouchGuard touch = new TouchGuard(() -> TouchSetting.now(this));
 
@@ -140,6 +143,7 @@ public final class DialActivity extends Activity {
     protected void onResume() {
         super.onResume();
         LauncherTouch.follow(this);
+        guardUntil = android.os.SystemClock.uptimeMillis() + Ui.TOUCH_GUARD_MS;
         if (store.theme() != theme) {
             recreate(); // the helper changed the colours meanwhile
             return;
@@ -161,6 +165,7 @@ public final class DialActivity extends Activity {
     protected void onStart() {
         super.onStart();
         callBanner.start();
+        missed.start();
         store.listen(storeListener);
     }
 
@@ -168,6 +173,7 @@ public final class DialActivity extends Activity {
     protected void onStop() {
         super.onStop();
         callBanner.stop();
+        missed.stop();
         store.unlisten(storeListener);
     }
 
@@ -257,7 +263,7 @@ public final class DialActivity extends Activity {
         cblp.setMarginEnd(p);
         page.addView(callBanner.view, cblp);
 
-        // Only Delete sits on top, at the end. The number goes in the middle, in
+        // Missed calls and Delete sit on top. The number goes in the middle, in
         // the spare room between Delete and the pad, where it is easy to read.
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
@@ -309,6 +315,10 @@ public final class DialActivity extends Activity {
             return true;
         });
         longPressLabel(delete, getString(R.string.dial_delete_all));
+        missed = new MissedButton(this);
+        top.addView(missed.view, new LinearLayout.LayoutParams(
+                Ui.dp(this, 124), Ui.dp(this, KEY_MIN_HEIGHT)));
+        top.addView(new View(this), new LinearLayout.LayoutParams(0, 0, 1)); // Delete stays at the end
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
                 Ui.dp(this, KEY_MIN_HEIGHT), Ui.dp(this, KEY_MIN_HEIGHT));
         top.addView(delete, dlp);
@@ -361,6 +371,7 @@ public final class DialActivity extends Activity {
         call.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28);
         icon(call, R.drawable.ic_dial_call);
         call.setOnClickListener(v -> {
+            if (android.os.SystemClock.uptimeMillis() < guardUntil) return;
             if (DialNumber.canCall(number)) Calls.place(this, number);
         });
         LinearLayout.LayoutParams clp = Ui.fullWidth(this, 8);

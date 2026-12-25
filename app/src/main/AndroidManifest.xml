@@ -12,6 +12,8 @@
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <!-- Only to mark missed calls as seen (MissedCalls.clear). -->
+    <uses-permission android:name="android.permission.WRITE_CALL_LOG" />
     <!-- The incoming-call screen over the lock screen, and its notification. -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -37,8 +39,8 @@
         android:theme="@style/AppTheme"
         tools:targetApi="35">
 
-        <!-- Two icons on the home screen, because seniors look for "Phone" and
-             "Contacts" separately: "Contacts" opens the contact list. APP_CONTACTS
+        <!-- Three icons on the home screen, because seniors look for "Phone",
+             "Contacts" and "Missed calls" separately: "Contacts" opens the contact list. APP_CONTACTS
              lets launchers (SeniorLauncher's first-run tiles) find it as the
              contacts app. -->
         <activity
@@ -57,14 +59,6 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.APP_CONTACTS" />
                 <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <!-- "Show the call log" (e.g. the system's missed-call shortcut): the
-                 app has no call-log screen, the contact list is where calling starts.
-                 Sent with only the type, no URL (as for every phone app). -->
-            <intent-filter tools:ignore="AppLinkUrlError">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="vnd.android.cursor.dir/calls" />
             </intent-filter>
         </activity>
 
@@ -95,6 +89,32 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="tel" />
+            </intent-filter>
+        </activity>
+
+        <!-- "Missed calls" on the home screen. Its own task, like the number pad;
+             singleTask, so the icon always shows the list and never a page left
+             open over it. Exported, but opening it marks nothing as seen. -->
+        <activity
+            android:name=".MissedCallsActivity"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_missed"
+            android:label="@string/missed_title"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:taskAffinity="app.phueber.seniorphone.missed"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- "Show the call log" (e.g. the system's missed-call shortcut): the
+                 missed calls are the only part of it this app shows.
+                 Sent with only the type, no URL (as for every phone app). -->
+            <intent-filter tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="vnd.android.cursor.dir/calls" />
             </intent-filter>
         </activity>
 

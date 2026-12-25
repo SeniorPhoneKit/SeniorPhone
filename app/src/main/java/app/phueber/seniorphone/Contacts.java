@@ -468,6 +468,25 @@ final class Contacts {
     }
 
     /**
+     * Who has this number, without their numbers, or null: Android's
+     * PhoneLookup, then our own rule (PhoneLookup depends on the phone's
+     * country). Background thread.
+     */
+    static ContactInfo byNumber(Context ctx, String number) {
+        if (number == null || !canRead(ctx)) return null;
+        ContentResolver cr = ctx.getContentResolver();
+        long id = -1;
+        Uri uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number));
+        try (Cursor c = cr.query(uri, new String[] { ContactsContract.PhoneLookup._ID }, null, null, null)) {
+            if (c != null && c.moveToFirst()) id = c.getLong(0);
+        } catch (RuntimeException ignored) {
+            // our own rule may still find them
+        }
+        if (id < 0) id = idByNumber(ctx, number);
+        return id < 0 ? null : find(cr, id, null);
+    }
+
+    /**
      * The phone's own country for Automation.sameNumber: where the phone is
      * (network), else where its SIM is from; null if neither is known, and
      * then a national number never matches an international one.

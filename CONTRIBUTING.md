@@ -6,9 +6,9 @@ together is in [ARCHITECTURE.md](ARCHITECTURE.md).
 ## Ground rules
 
 - **Simplicity is the product.** SeniorPhone is the phone and the address
-  book: contacts with big names, favourites at the top, a number pad, and its
-  own big incoming-call and in-call screens. No messages, no call blocking
-  lists, no video calls. A pull request that adds a feature will most likely be
+  book: contacts with big names, favourites at the top, a number pad, the
+  missed calls, and its own big incoming-call and in-call screens. No
+  messages, no call blocking lists, no video calls. A pull request that adds a feature will most likely be
   declined; one that removes complexity is welcome.
 - **A call can always be answered, declined and ended.** Every change to
   `CallService`, `CallActivity`, `CallNotifier` or `CallActionReceiver` must

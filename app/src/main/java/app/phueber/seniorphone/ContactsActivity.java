@@ -73,6 +73,7 @@ public final class ContactsActivity extends Activity {
     private static final int REQUEST_CONTACTS = 7401;
     private static final int REQUEST_NOTIFICATIONS = 7403;
     private CallBanner callBanner;
+    private MissedButton missed;
     /** A sync changes many rows in a burst; reload once it has settled. */
     private static final long RELOAD_DELAY_MS = 400;
     private static final String STATE_ASKED = "asked_permission";
@@ -171,6 +172,7 @@ public final class ContactsActivity extends Activity {
     protected void onStart() {
         super.onStart();
         callBanner.start();
+        missed.start();
         observe();
         PhoneWidgets.watch(this); // keeps placed widgets in step while the app runs
         // The helper may lock or unlock the home screen while we are open
@@ -222,6 +224,7 @@ public final class ContactsActivity extends Activity {
     protected void onStop() {
         super.onStop();
         callBanner.stop();
+        missed.stop();
         if (observer != null) {
             getContentResolver().unregisterContentObserver(observer);
             observer = null;
@@ -290,6 +293,7 @@ public final class ContactsActivity extends Activity {
         callBanner = new CallBanner(this, null);
         page.addView(callBanner.view, Ui.fullWidth(this, 0));
 
+        missed = new MissedButton(this);
         helperBar = new LinearLayout(this);
         helperBar.setOrientation(LinearLayout.HORIZONTAL);
         helperBar.setGravity(Gravity.CENTER_VERTICAL);
@@ -394,10 +398,11 @@ public final class ContactsActivity extends Activity {
         }
     }
 
-    /** Number pad, and Settings or (locked) the padlock. */
+    /** Number pad, missed calls, and Settings or (locked) the padlock. */
     private void renderLock() {
         helperBar.removeAllViews();
         addHelper(R.drawable.ic_contacts_dialpad, R.string.contacts_dialpad, DialActivity.class);
+        addToBar(missed.view);
         if (locked) {
             helperBar.addView(padlock());
         } else {
@@ -408,18 +413,8 @@ public final class ContactsActivity extends Activity {
         adapter.notifyDataSetChanged(); // stars clickable or not
     }
 
-    /** Icon above a word, outlined, like the launcher's helper bar. */
     private void addHelper(int iconRes, int labelRes, Class<? extends Activity> target) {
-        int fg = Ui.color(this, R.color.text_black);
-        LinearLayout b = new LinearLayout(this);
-        b.setOrientation(LinearLayout.VERTICAL);
-        b.setGravity(Gravity.CENTER);
-        b.setMinimumHeight(Ui.dp(this, Ui.BUTTON_HEIGHT));
-        b.setPadding(Ui.dp(this, 4), Ui.dp(this, 6), Ui.dp(this, 4), Ui.dp(this, 6));
-        b.setBackground(Ui.ripple(this, R.color.press_dark, Ui.color(this, R.color.card),
-                Ui.color(this, R.color.outline), 20));
-        String label = getString(labelRes);
-        b.setContentDescription(label);
+        LinearLayout b = tile(this, iconRes, labelRes);
         b.setOnClickListener(v -> {
             try {
                 startActivity(new Intent(this, target));
@@ -427,26 +422,45 @@ public final class ContactsActivity extends Activity {
                 // Cannot happen for our own screens; never crash the main screen.
             }
         });
+        addToBar(b);
+    }
+
+    private void addToBar(View b) {
+        // As tall as the tallest: each word is sized to fit, so their heights differ.
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
+        if (helperBar.getChildCount() > 0) lp.setMarginStart(Ui.dp(this, 10));
+        helperBar.addView(b, lp);
+    }
+
+    /** Icon above a word, outlined, like the launcher's helper bar. The caller sets the tap. */
+    static LinearLayout tile(Context c, int iconRes, int labelRes) {
+        int fg = Ui.color(c, R.color.text_black);
+        LinearLayout b = new LinearLayout(c);
+        b.setOrientation(LinearLayout.VERTICAL);
+        b.setGravity(Gravity.CENTER);
+        b.setMinimumHeight(Ui.dp(c, Ui.BUTTON_HEIGHT));
+        b.setPadding(Ui.dp(c, 4), Ui.dp(c, 6), Ui.dp(c, 4), Ui.dp(c, 6));
+        b.setBackground(Ui.ripple(c, R.color.press_dark, Ui.color(c, R.color.card),
+                Ui.color(c, R.color.outline), 20));
+        String label = c.getString(labelRes);
+        b.setContentDescription(label);
         asButton(b, null);
 
-        TextView t = Ui.bold(this, label, 20);
+        TextView t = Ui.bold(c, label, 20);
         t.setGravity(Gravity.CENTER);
         t.setMaxLines(1);
-        t.setAutoSizeTextTypeUniformWithConfiguration(14, 20, 1, TypedValue.COMPLEX_UNIT_SP);
+        t.setAutoSizeTextTypeUniformWithConfiguration(12, 20, 1, TypedValue.COMPLEX_UNIT_SP);
         t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        ImageView icon = new ImageView(this);
+        ImageView icon = new ImageView(c);
         icon.setImageResource(iconRes);
         icon.setImageTintList(ColorStateList.valueOf(fg));
         icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        int size = Ui.dp(this, 30);
+        int size = Ui.dp(c, 30);
         b.addView(icon, new LinearLayout.LayoutParams(size, size));
         b.addView(t, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-        if (helperBar.getChildCount() > 0) lp.setMarginStart(Ui.dp(this, 10));
-        helperBar.addView(b, lp);
+        return b;
     }
 
     /**

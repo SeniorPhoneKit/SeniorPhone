@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Verpasste Anrufe (MissedCallsActivity, MissedButton) -->
+    <string name="missed_title">Verpasste Anrufe</string>
+    <string name="missed_tile">Verpasst</string>
+    <string name="missed_title_new_cd">Verpasste Anrufe, %1$d neu</string>
+    <string name="missed_none">Keine verpassten Anrufe.</string>
+    <string name="missed_today">Heute, %1$s</string>
+    <string name="missed_yesterday">Gestern, %1$s</string>
+    <string name="missed_row_count">%1$s · %2$d\u00A0Anrufe</string>
+    <string name="missed_new">Neu</string>
+    <!-- TalkBack: a row with a new call -->
+    <string name="missed_row_new">Neu · %1$s</string>
+    <string name="missed_no_role">Verpasste Anrufe können nur gezeigt werden, wenn dies die Telefon-App ist.</string>
+    <string name="missed_no_permission">Um verpasste Anrufe zu zeigen, braucht diese App Zugriff auf die Anrufliste. Sie bleibt auf diesem Telefon.</string>
+    <string name="missed_allow">Zugriff erlauben</string>
+</resources>

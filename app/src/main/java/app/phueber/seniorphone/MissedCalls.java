@@ -8,16 +8,21 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.CallLog;
-import android.provider.ContactsContract;
 import android.telecom.TelecomManager;
 import android.text.format.DateUtils;
 import android.util.Log;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Missed calls. As the phone app, Telecom leaves the missed-call notification
@@ -27,11 +32,12 @@ import android.util.Log;
  * below. A tap opens the person's page (or the number pad with the number);
  * Call back asks "Call Maria Schmidt?" first, like every call from the app.
  *
- * Opening it, Call back, or swiping it away tells Telecom the calls were
- * seen (cancelMissedCallsNotification), which also marks them read in the
- * call log. Count 0 from Telecom removes ours.
+ * The list of them is {@link MissedCallsActivity}.
  *
- * Only our own notification may do that: this receiver is exported (for
+ * Opening it, Call back, or swiping it away marks the calls as seen in
+ * the call log and in Telecom ({@link #clear}). Count 0 from Telecom removes ours.
+ *
+ * Only our own notification, or a touch on the list, may do that: this receiver is exported (for
  * Telecom) but ignores ACTION_SEEN, which goes to the non-exported
  * {@link Seen}; and the screens honour EXTRA_SEEN only when started through
  * the non-exported aliases MissedCallDial / MissedCallList (or the
@@ -54,7 +60,15 @@ public final class MissedCalls extends BroadcastReceiver {
         @Override
         public void onReceive(Context context, Intent intent) {
             if (intent != null && ACTION_SEEN.equals(intent.getAction())) {
-                clearInTelecom(context.getApplicationContext());
+                PendingResult result = goAsync(); // the process may go once we return
+                Context app = context.getApplicationContext();
+                Contacts.BACKGROUND.execute(() -> {
+                    try {
+                        clear(app);
+                    } finally {
+                        result.finish();
+                    }
+                });
             }
         }
     }
@@ -82,12 +96,70 @@ public final class MissedCalls extends BroadcastReceiver {
         });
     }
 
+    /** How far back the list goes, and at most how many calls: enough to call back, not an archive. */
+    private static final long LIST_DAYS = 30;
+    private static final int LIST_MAX = 100;
+
+    static boolean canRead(Context c) {
+        return c.checkSelfPermission(Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Background thread: the missed calls of the last 30 days, newest first, with who they are from. */
+    static List<MissedList.Call> list(Context c) {
+        List<MissedList.Call> out = new ArrayList<>();
+        if (!canRead(c)) return out;
+        String[] cols = { CallLog.Calls._ID, CallLog.Calls.NUMBER, CallLog.Calls.DATE, CallLog.Calls.NEW,
+                CallLog.Calls.NUMBER_PRESENTATION };
+        Map<String, ContactInfo> known = new HashMap<>(); // one look-up per number, not per call
+        long since = System.currentTimeMillis() - LIST_DAYS * DateUtils.DAY_IN_MILLIS;
+        try (Cursor cur = c.getContentResolver().query(CallLog.Calls.CONTENT_URI, cols,
+                CallLog.Calls.TYPE + "=" + CallLog.Calls.MISSED_TYPE + " AND " + CallLog.Calls.DATE + ">" + since,
+                null, CallLog.Calls.DATE + " DESC")) {
+            while (cur != null && out.size() < LIST_MAX && cur.moveToNext()) {
+                String number = cur.getString(1);
+                if (number != null && (number.trim().isEmpty()
+                        || cur.getInt(4) != CallLog.Calls.PRESENTATION_ALLOWED)) number = null;
+                if (number != null && !known.containsKey(number)) known.put(number, Contacts.byNumber(c, number));
+                out.add(new MissedList.Call(cur.getLong(0), number, cur.getLong(2), cur.getInt(3) != 0,
+                        known.get(number)));
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "call log", e);
+        }
+        return out;
+    }
+
+    /**
+     * Background thread: how many missed calls have not been seen. 0 while
+     * this is not the phone app: then another app shows them, and we could
+     * never mark them as seen, so the number would stay for good.
+     */
+    static int countNew(Context c) {
+        if (!canRead(c) || !Role.isDefault(c)) return 0;
+        long since = System.currentTimeMillis() - LIST_DAYS * DateUtils.DAY_IN_MILLIS; // only what the list shows
+        try (Cursor cur = c.getContentResolver().query(CallLog.Calls.CONTENT_URI, new String[] { CallLog.Calls._ID },
+                CallLog.Calls.TYPE + "=" + CallLog.Calls.MISSED_TYPE + " AND " + CallLog.Calls.NEW + "=1 AND "
+                        + CallLog.Calls.DATE + ">" + since, null, null)) {
+            return cur != null ? cur.getCount() : 0;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "call log", e);
+            return 0;
+        }
+    }
+
+    /** The senior has seen the list (MissedCallsActivity): the notification goes, Telecom is told. */
+    static void seen(Context c) {
+        cancel(c);
+        Context app = c.getApplicationContext();
+        Contacts.BACKGROUND.execute(() -> clear(app));
+    }
+
     /** Background thread: who called last and when, then the notification. */
     private static void post(Context c, int count, String extraNumber) {
         String number = extraNumber;
         long when = System.currentTimeMillis();
         ContentResolver cr = c.getContentResolver();
-        if (c.checkSelfPermission(Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED) {
+        if (canRead(c)) {
             String[] cols = { CallLog.Calls.NUMBER, CallLog.Calls.DATE };
             try (Cursor cur = cr.query(CallLog.Calls.CONTENT_URI, cols,
                     CallLog.Calls.TYPE + "=" + CallLog.Calls.MISSED_TYPE + " AND " + CallLog.Calls.NEW + "=1",
@@ -103,28 +175,9 @@ public final class MissedCalls extends BroadcastReceiver {
         }
         if (number != null && number.trim().isEmpty()) number = null;
 
-        String name = null;
-        long contactId = -1;
-        if (number != null && Contacts.canRead(c)) {
-            Uri uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number));
-            String[] cols = { ContactsContract.PhoneLookup.DISPLAY_NAME, ContactsContract.PhoneLookup._ID };
-            try (Cursor cur = cr.query(uri, cols, null, null, null)) {
-                if (cur != null && cur.moveToFirst()) {
-                    name = cur.getString(0);
-                    contactId = cur.getLong(1);
-                }
-            } catch (RuntimeException e) {
-                Log.w(TAG, "contact lookup", e);
-            }
-            if (name == null) { // PhoneLookup depends on the phone's country; try our own rule
-                long id = Contacts.idByNumber(c, number);
-                ContactInfo info = id >= 0 ? Contacts.load(cr, id) : null;
-                if (info != null) {
-                    name = info.name;
-                    contactId = id;
-                }
-            }
-        }
+        ContactInfo info = Contacts.byNumber(c, number);
+        String name = info != null && !info.name.isEmpty() ? info.name : null;
+        long contactId = info != null ? info.id : -1;
 
         String who = name != null ? name
                 : number != null ? CallService.format(number) : c.getString(R.string.call_unknown_number);
@@ -194,16 +247,28 @@ public final class MissedCalls extends BroadcastReceiver {
         String cls = cn != null && a.getPackageName().equals(cn.getPackageName()) ? cn.getClassName() : "";
         if (!ALIAS_DIAL.equals(cls) && !ALIAS_LIST.equals(cls)
                 && !ContactActivity.class.getName().equals(cls)) return;
-        cancel(a);
-        clearInTelecom(a.getApplicationContext());
+        seen(a);
     }
 
     /**
-     * Telecom forgets the count and marks the calls read; it then sends count 0.
-     * Allowed for the default phone app without MODIFY_PHONE_STATE.
+     * Marks the calls as seen in the call log, then lets Telecom forget its
+     * count (it answers with count 0). The first part is ours: Telecom only
+     * does it for a phone app that does not show missed calls itself. Left
+     * out, the calls stay new for good and come back after a restart.
+     * Telecom allows its part to the default phone app without
+     * MODIFY_PHONE_STATE. Background thread.
      */
     @android.annotation.SuppressLint("MissingPermission")
-    private static void clearInTelecom(Context c) {
+    private static void clear(Context c) {
+        try {
+            ContentValues v = new ContentValues();
+            v.put(CallLog.Calls.NEW, 0);
+            v.put(CallLog.Calls.IS_READ, 1);
+            c.getContentResolver().update(CallLog.Calls.CONTENT_URI, v,
+                    CallLog.Calls.TYPE + "=" + CallLog.Calls.MISSED_TYPE + " AND " + CallLog.Calls.NEW + "=1", null);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "mark as seen", e);
+        }
         try {
             TelecomManager tm = c.getSystemService(TelecomManager.class);
             if (tm != null) tm.cancelMissedCallsNotification();

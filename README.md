@@ -7,8 +7,9 @@ calls, the whole screen shows who it is, with a huge **Answer** button.
 
 English and German. The app follows the phone's language.
 
-It puts two icons on the home screen: **Phone** (green handset) opens the
-number pad, **Contacts** (blue address book) opens the contact list.
+It puts three icons on the home screen: **Phone** (green handset) opens the
+number pad, **Contacts** (blue address book) opens the contact list, **Missed
+calls** (red, with an arrow) shows who called.
 
 [Deutsch weiter unten](#seniorphone-deutsch)
 
@@ -37,6 +38,10 @@ number pad, **Contacts** (blue address book) opens the contact list.
   call is on.
 - **Missed call**: a notification with the caller's name and the time. Tap
   it for their page; **Call back** asks "Call Maria Schmidt?" first.
+- **Missed calls**: who called in the last 30 days, newest first, with the
+  time. New ones are marked **New** in red. Tap one for the person's page, or
+  the number pad with the number, and call back from there. Contacts and the
+  number pad have a **Missed** button to it, with the number of new ones.
 
 ## Install
 
@@ -146,8 +151,9 @@ Große Namen, Favoriten oben, ein großer grüner Knopf zum Anrufen. Wenn jemand
 anruft, zeigt der ganze Bildschirm, wer es ist, mit einem riesigen Knopf
 **Annehmen**.
 
-Es legt zwei Symbole auf die Startseite: **Telefon** (grüner Hörer) öffnet das
-Tastenfeld, **Kontakte** (blaues Adressbuch) öffnet die Kontaktliste.
+Es legt drei Symbole auf die Startseite: **Telefon** (grüner Hörer) öffnet das
+Tastenfeld, **Kontakte** (blaues Adressbuch) öffnet die Kontaktliste,
+**Verpasste Anrufe** (rot, mit Pfeil) zeigt, wer angerufen hat.
 
 ### Was Sie sehen
 
@@ -171,6 +177,11 @@ Tastenfeld, **Kontakte** (blaues Adressbuch) öffnet die Kontaktliste.
 - **Verpasster Anruf**: eine Benachrichtigung mit Name und Uhrzeit. Antippen
   öffnet die Seite der Person; **Zurückrufen** fragt erst „Maria Schmidt
   anrufen?“.
+- **Verpasste Anrufe**: wer in den letzten 30 Tagen angerufen hat, die neuesten
+  zuerst, mit Uhrzeit. Neue sind rot mit **Neu** markiert. Antippen öffnet die
+  Seite der Person oder das Tastenfeld mit der Nummer; von dort rufen Sie
+  zurück. Kontakte und Tastenfeld haben dafür einen Knopf **Verpasst** mit der
+  Zahl der neuen Anrufe.
 
 ### Installieren
 

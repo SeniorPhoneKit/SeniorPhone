@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The missed calls list (MissedCallsActivity), its home-screen icon and its button (MissedButton). -->
+    <string name="missed_title">Missed calls</string>
+    <!-- On the button, next to "Number pad" and "Settings": one short word -->
+    <string name="missed_tile">Missed</string>
+    <!-- TalkBack: the button with its red number -->
+    <string name="missed_title_new_cd">Missed calls, %1$d new</string>
+    <string name="missed_none">No missed calls.</string>
+    <!-- %1$s is the time, e.g. 14:05 -->
+    <string name="missed_today">Today, %1$s</string>
+    <string name="missed_yesterday">Yesterday, %1$s</string>
+    <!-- %1$s is e.g. "Today, 14:05", %2$d is 2 or more -->
+    <string name="missed_row_count">%1$s · %2$d\u00A0calls</string>
+    <string name="missed_new">New</string>
+    <!-- TalkBack: a row with a new call -->
+    <string name="missed_row_new">New · %1$s</string>
+    <string name="missed_no_role">Missed calls can only be shown when this is the phone app.</string>
+    <string name="missed_no_permission">To show missed calls, this app needs access to the call list. It stays on this phone.</string>
+    <string name="missed_allow">Allow access</string>
+</resources>

@@ -5,9 +5,10 @@ a contact list with big names and favourites at the top, a number pad, and its
 own big incoming-call and in-call screens. It takes Android's phone-app role
 (DIALER), which is what lets it show those call screens.
 
-Two icons on the home screen, because seniors look for "Phone" and
-"Contacts" separately: **Phone** (`DialActivity`) opens the number pad,
-**Contacts** (`ContactsActivity`, also `APP_CONTACTS`) the contact list. The
+Three icons on the home screen, because seniors look for "Phone",
+"Contacts" and "Missed calls" separately: **Phone** (`DialActivity`) opens the number pad,
+**Contacts** (`ContactsActivity`, also `APP_CONTACTS`) the contact list, **Missed calls**
+(`MissedCallsActivity`) who called. The
 number pad has its own task affinity, so each icon always opens its own screen;
 opened from the contact list it stays in the list's task, and Back returns
 there.
@@ -27,7 +28,7 @@ settings (see Backup).
 | `EditContactActivity` | Our own simple form: first name, last name, one number. Not available when locked. |
 | `Contacts` | Address-book access on one background thread (so a star or a delete always finishes before the reload after it). |
 | `ContactInfo`, `ContactList`, `ContactForm` | Pure: the contact value, sorting and sections (Ä under A, Favourites first), search key, form rules. Unit tested. |
-| `DialActivity` | The number pad; also what other apps open for "dial this number". A number from outside (tel: link, automation) with `*` or `#` is refused and the pad opens empty: it is an MMI/USSD code ("**21*…#" forwards every call), not a number. Codes typed on the pad work as always. |
+| `DialActivity` | The number pad (Call ignores taps for 0.7 s after it appears, so a double tap in the missed calls does not call); also what other apps open for "dial this number". A number from outside (tel: link, automation) with `*` or `#` is refused and the pad opens empty: it is an MMI/USSD code ("**21*…#" forwards every call), not a number. Codes typed on the pad work as always. |
 | `DialMatch` | Pure: whose number is being typed. Same number (same digits, or national vs. country-code form of the phone's own country, `Automation.sameNumber`) gives "✓ Name" (plain text); otherwise, from 4 digits on, the one contact whose number starts like that (also in national form of a +CC number) is offered as "Name? Tap for …", which fills it in. Several candidates: nothing shown. Unit tested. |
 | `DialNumber` | Pure: what may be typed and how a number from another app is cleaned (`clean`) or refused when it is a code (`fromOutside`). Unit tested. |
 | `Calls` | `place()`: places a call through Telecom, asking for the call permission if needed; refused (a call is already on: `busy()`) or failed, it says so. The same number again within 2 s is a double tap and ignored. |
@@ -37,7 +38,10 @@ settings (see Backup).
 | `CallNotifier` | The incoming-call notification (full screen, Answer / Decline) and the ongoing one (Hang up). |
 | `CallActionReceiver` | Decline and Hang up from the notifications. After a process restart (Telecom has not bound the call service in this process yet), a tap is kept for 3 s and applied when the call arrives; otherwise a tap that finds no call only removes the notification, so it can never end the next call. |
 | `CallReturn` | Pure: whether the call screen, left during a call, opens again. Unit tested. |
-| `MissedCalls` | Receiver for Telecom's `ACTION_SHOW_MISSED_CALLS_NOTIFICATION` (as the phone app, Telecom leaves the notification to us): one big notification, title = caller's name or number, text "Missed call · 14:05" (reads well on SeniorLauncher's notification card), newest missed call from the call log. Tap: the person's page (over the list) or the pad with the number; Call back: the same with "Call …?". Opening, Call back or swiping tells Telecom they were seen (`cancelMissedCallsNotification`). Only our own notification can do that: the swipe goes to the non-exported `MissedCalls.Seen` (the exported `MissedCalls` only takes Telecom's broadcast), and the pad and the list honour the "seen" extra only when started through the non-exported aliases `MissedCallDial` / `MissedCallList` (or on the non-exported contact page), so another app cannot silently clear the missed calls. The call-log VIEW intent (`vnd.android.cursor.dir/calls`) opens the contact list: there is no call-log screen. |
+| `MissedCalls` | Receiver for Telecom's `ACTION_SHOW_MISSED_CALLS_NOTIFICATION` (as the phone app, Telecom leaves the notification to us): one big notification, title = caller's name or number, text "Missed call · 14:05" (reads well on SeniorLauncher's notification card), newest missed call from the call log. Tap: the person's page (over the list) or the pad with the number; Call back: the same with "Call …?". Opening, Call back or swiping marks them seen (`clear`): `NEW`/`IS_READ` in the call log, which Telecom leaves to a phone app that handles this broadcast (without it they stay new and return after a restart; needs WRITE_CALL_LOG), then `cancelMissedCallsNotification`. Also reads the call log for the list and the button (`list`, `countNew`). Only our own notification, or a touch on `MissedCallsActivity`, can do that: the swipe goes to the non-exported `MissedCalls.Seen` (the exported `MissedCalls` only takes Telecom's broadcast), and the pad and the list honour the "seen" extra only when started through the non-exported aliases `MissedCallDial` / `MissedCallList` (or on the non-exported contact page), so another app cannot silently clear the missed calls. |
+| `MissedCallsActivity` | The missed calls of the last 30 days (at most 100), one row per caller, newest first; also what the call-log VIEW intent (`vnd.android.cursor.dir/calls`) opens. A tap opens the person's page or the pad with the number, never a call; a withheld number has no tap. Seen on the first touch or key, or when left with Home (`onUserInteraction`), not on opening: the screen is exported, and a call can be missed while it lies open on the table. What was new stays marked until the icon is tapped again. Without the call-log permission it offers to become the phone app. `singleTask` with its own affinity, so the icon always shows the list. |
+| `MissedList` | Pure: calls to rows (a person's numbers together, withheld ones together, counting only the calls of the day shown), days ago by calendar, the button's number. Unit tested. |
+| `MissedButton` | "Missed" on the contact list and the pad, with the number of new calls in red; follows the call log while the screen is started. No number while this is not the phone app: it could never be cleared. |
 | `CallState` | Pure: Telecom states to screens, which call gets the screen (never a conference participant: the conference call does, so Hang up ends all of it), why a call ended, the timer text. Unit tested. |
 | `Role` | Asks once per start to become the phone app; Settings shows the state. |
 | `SettingsActivity` | Lock (choose a PIN), Colours, Search in contacts (on/off), Phone app (with "How? Show the steps" while this is not the phone app), phone settings, Backup (hidden while locked). |
@@ -203,7 +207,7 @@ app itself, not by who sends:
   the phone's own country (`Automation.sameNumber`, and the number itself in
   "Call …?" otherwise).
 - Missed calls can be marked seen only from our own notification
-  (`MissedCalls`).
+  (`MissedCalls`) or by a touch on the list, not by opening the list.
 - Call control needs ANSWER_PHONE_CALLS (`CallControlReceiver`); the lock is
   a guard rail, not security (`AutomationReceiver`).
 
@@ -297,7 +301,7 @@ too, with nothing changed.
 ## Permissions
 
 - Contacts (read, write), phone (call, phone state, call log): what a phone
-  app needs. Becoming the phone app usually grants them.
+  app needs. The call log is written only to mark missed calls as seen. Becoming the phone app usually grants them.
 - Notifications and full-screen intent: the incoming-call notification. Calls
   still work without them.
 - `android.hardware.telephony` is required: without a phone line there is

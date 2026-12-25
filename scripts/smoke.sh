@@ -4,6 +4,7 @@
 #   - a call out shows our call screen, and Hang up ends it
 #   - a call in, with the screen off, shows Answer; Answer connects it;
 #     the caller hanging up shows "Call ended"
+#   - a missed call is in the missed calls, and is seen after a touch there
 # Usage: scripts/smoke.sh [serial]
 set -u
 PKG=app.phueber.seniorphone
@@ -16,7 +17,9 @@ A() { adb -s "$SERIAL" "$@"; }
 SH() { A shell "$@" | tr -d '\r'; }
 XML=$(mktemp)
 NUMBER=5551234
-PREV_DIALER=$(SH cmd role get-role-holders android.app.role.DIALER | head -1)
+# From dumpsys: Android 11 has no "cmd role get-role-holders".
+dialer() { SH dumpsys role | grep -A3 'name=android.app.role.DIALER' | sed -n 's/ *holders=//p' | head -1; }
+PREV_DIALER=$(dialer)
 cleanup() {
   A emu gsm cancel $NUMBER >/dev/null 2>&1
   if [ -n "$PREV_DIALER" ] && [ "$PREV_DIALER" != "$PKG" ]; then
@@ -66,7 +69,7 @@ SH input keyevent KEYCODE_WAKEUP >/dev/null; SH wm dismiss-keyguard >/dev/null 2
 
 # 1. Default phone app, contact list
 SH cmd role add-role-holder android.app.role.DIALER "$PKG" >/dev/null 2>&1
-SH cmd role get-role-holders android.app.role.DIALER | grep -qx "$PKG" \
+[ "$(dialer)" = "$PKG" ] \
   && pass "is the default phone app" || fail "did not get the dialer role"
 for p in READ_CONTACTS WRITE_CONTACTS CALL_PHONE READ_PHONE_STATE POST_NOTIFICATIONS; do
   SH pm grant "$PKG" android.permission.$p >/dev/null 2>&1; done
@@ -93,6 +96,18 @@ wait_text 'Call ended' 6 && pass "caller hung up: 'Call ended'" || fail "no 'Cal
 for _ in $(seq 1 8); do SH dumpsys activity activities | grep -q 'topResumedActivity.*CallActivity' || break; sleep 1; done
 SH dumpsys activity activities | grep -q 'topResumedActivity.*CallActivity' \
   && fail "call screen still open after the call ended" || pass "call screen closed by itself"
+
+# 4. A missed call is in the list, and a touch there marks it as seen
+SH input keyevent KEYCODE_HOME >/dev/null
+A emu gsm call $NUMBER >/dev/null; sleep 4; A emu gsm cancel $NUMBER >/dev/null; sleep 3
+SH am start -n "$PKG/.ContactsActivity" >/dev/null
+wait_text 'Missed calls, [0-9]+ new' && pass "missed call counted on the button" || fail "no count on the Missed button"
+SH am start -n "$PKG/.MissedCallsActivity" >/dev/null
+wait_text 'New · Today' && pass "missed call is in the list" || fail "missed call not in the list"
+tap_text 'Missed calls' || fail "missed calls title not found"
+SH am start -n "$PKG/.ContactsActivity" >/dev/null
+wait_text 'Number pad' || fail "contact list not shown again"
+has_text 'Missed calls, [0-9]+ new' && fail "missed call still new" || pass "touching the list marked it as seen"
 
 cleanup
 echo "ALL PASS"
