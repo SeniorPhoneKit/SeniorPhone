@@ -16,9 +16,10 @@ calls** (red, with an arrow) shows who called.
 ## What you see
 
 <p>
-  <img src="docs/screenshots/contacts.png" width="30%" alt="Contacts: Number pad and search at the top, favourites first, then A to Z in large names">
-  <img src="docs/screenshots/number-pad.png" width="30%" alt="Number pad: the typed number in big digits, the matching contact's name under it, big keys and a green Call button">
-  <img src="docs/screenshots/incoming-call.png" width="30%" alt="Incoming call: the caller's name and number, a huge green Answer button and a red Decline button">
+  <img src="docs/screenshots/contacts.png" width="24%" alt="Contacts: Number pad, Missed calls with the number of new ones, and search at the top, favourites first, then A to Z in large names">
+  <img src="docs/screenshots/number-pad.png" width="24%" alt="Number pad: Missed calls and delete at the top, the typed number in big digits, the matching contact's name under it, big keys and a green Call button">
+  <img src="docs/screenshots/incoming-call.png" width="24%" alt="Incoming call: the caller's name and number, a huge green Answer button and a red Decline button">
+  <img src="docs/screenshots/missed-calls.png" width="24%" alt="Missed calls: who called and when, newest first, new ones marked in red">
 </p>
 
 - **Contacts**: your favourites first, then everyone from A to Z, in large
