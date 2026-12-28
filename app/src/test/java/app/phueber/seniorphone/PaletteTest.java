@@ -50,6 +50,14 @@ public class PaletteTest {
         atLeast(AAA, c(Theme.LIGHT, Role.RED_TEXT, Role.PAGE), "light red text/page");
     }
 
+    @Test public void greenWordsReachAaaInEveryTheme() {
+        // "✓ Maria Schmidt" on the number pad, "This is the phone app ✓".
+        for (Theme t : Theme.values()) {
+            atLeast(AAA, c(t, Role.GREEN_TEXT, Role.PAGE), t + " green text/page");
+            atLeast(AAA, c(t, Role.GREEN_TEXT, Role.CARD), t + " green text/card");
+        }
+    }
+
     @Test public void whiteButtonTextIsReadableOnEveryActionColour() {
         for (Theme t : Theme.values()) {
             for (Role r : new Role[] {Role.GREEN, Role.BLUE, Role.RED}) {

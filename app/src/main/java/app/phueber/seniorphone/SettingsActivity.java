@@ -327,7 +327,7 @@ public final class SettingsActivity extends Activity {
         TextView state;
         if (Role.isDefault(this)) {
             state = Ui.bold(this, getString(R.string.settings_phone_app_yes), Ui.TEXT_BUTTON);
-            state.setTextColor(Ui.color(this, R.color.green));
+            state.setTextColor(Ui.color(this, R.color.green_text));
             phoneApp.addView(state, Ui.fullWidth(this, 8));
             return;
         }

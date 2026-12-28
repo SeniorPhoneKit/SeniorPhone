@@ -33,6 +33,8 @@
     <color name="red_light">#FBE1E0</color>
     <!-- Red words on light backgrounds; red is for fills. -->
     <color name="red_text">#951515</color>
+    <!-- Green words on light backgrounds; green is for fills. -->
+    <color name="green_text">#17551C</color>
     <!-- Outlined buttons, helper buttons, Back, search and form fields. -->
     <color name="outline">#6F82A3</color>
     <color name="disabled_bg">#DCE3EC</color>

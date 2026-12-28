@@ -83,6 +83,7 @@ public final class Ui {
         if (res == R.color.red) return Palette.Role.RED;
         if (res == R.color.red_light) return Palette.Role.RED_LIGHT;
         if (res == R.color.red_text) return Palette.Role.RED_TEXT;
+        if (res == R.color.green_text) return Palette.Role.GREEN_TEXT;
         if (res == R.color.outline) return Palette.Role.OUTLINE;
         if (res == R.color.disabled_bg) return Palette.Role.DISABLED_BG;
         if (res == R.color.disabled_text) return Palette.Role.DISABLED_TEXT;

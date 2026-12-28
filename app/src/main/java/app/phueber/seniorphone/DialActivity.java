@@ -572,7 +572,7 @@ public final class DialActivity extends Activity {
             match.setOnClickListener(null);
             match.setClickable(false);
             match.setBackground(null);
-            match.setTextColor(Ui.color(this, R.color.green));
+            match.setTextColor(Ui.color(this, R.color.green_text));
         } else {
             Button fresh = Ui.outlined(this, ""); // back to the button look after an exact match
             match.setBackground(fresh.getBackground());
