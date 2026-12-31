@@ -2,8 +2,12 @@ package app.phueber.seniorphone;
 
 import android.content.Context;
 import android.graphics.Rect;
+import android.media.AudioAttributes;
+import android.os.Build;
+import android.os.VibrationAttributes;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.util.SparseArray;
-import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -51,6 +55,9 @@ final class TouchGuard {
             downAt = at;
         }
     }
+
+    /** Long enough to feel on a phone with a weak motor. */
+    private static final long VIBRATE_MS = 40;
 
     private final Supplier<Touch.Setting> chosen;
     private final SparseArray<Finger> fingers = new SparseArray<>();
@@ -147,9 +154,26 @@ final class TouchGuard {
         }
     }
 
-    /** One short tick, as strong as the phone's own keys; not if touch vibration is off in the phone. */
+    /**
+     * One short buzz. Not performHapticFeedback: that is silent while touch
+     * vibration is off in the phone's settings, as it is on many phones, and
+     * the helper asked for this one. As an accessibility vibration it does not
+     * depend on that switch; the phone's main vibration switch still counts.
+     */
     static void vibrate(View v) {
-        v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+        Vibrator vibrator = (Vibrator) v.getContext().getSystemService(Context.VIBRATOR_SERVICE);
+        if (vibrator == null || !vibrator.hasVibrator()) return;
+        VibrationEffect buzz = VibrationEffect.createOneShot(VIBRATE_MS, VibrationEffect.DEFAULT_AMPLITUDE);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                vibrator.vibrate(buzz, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ACCESSIBILITY));
+            } else {
+                vibrator.vibrate(buzz, new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY).build());
+            }
+        } catch (RuntimeException e) {
+            // a missing buzz is not worth a crash
+        }
     }
 
     /**
