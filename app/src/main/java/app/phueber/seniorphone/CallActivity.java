@@ -60,6 +60,10 @@ public final class CallActivity extends Activity implements CallService.Listener
     /** After Answer/Decline, both are ignored this long unless the call changes. */
     private static final long CHOICE_LOCK_MS = 3000;
 
+    /** Only vibrates, if the helper wants it: here every tap counts. */
+    private final TouchGuard touch = new TouchGuard(
+            () -> Touch.Setting.NORMAL.withVibrate(TouchSetting.now(this).vibrate));
+
     /** Between onStart and onStop. */
     private static boolean started;
 
@@ -88,6 +92,11 @@ public final class CallActivity extends Activity implements CallService.Listener
     private final Runnable close = this::close;
 
     // ---- Lifecycle --------------------------------------------------------
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        return touch.dispatch(getWindow(), e, super::dispatchTouchEvent);
+    }
 
     @Override
     @SuppressWarnings("deprecation") // the window flags, for API 26 only
@@ -131,6 +140,7 @@ public final class CallActivity extends Activity implements CallService.Listener
         super.onStart();
         started = true;
         CallService.screenVisibilityChanged();
+        LauncherTouch.follow(this); // to vibrate or not
     }
 
     @Override

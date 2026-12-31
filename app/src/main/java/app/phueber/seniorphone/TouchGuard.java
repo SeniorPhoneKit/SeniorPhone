@@ -3,8 +3,10 @@ package app.phueber.seniorphone;
 import android.content.Context;
 import android.graphics.Rect;
 import android.util.SparseArray;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.accessibility.AccessibilityManager;
@@ -25,6 +27,11 @@ import java.util.function.Supplier;
  * Lists tap their rows in their own way, so there the lift is turned into a
  * cancel instead, unless the finger scrolled.
  *
+ * If the helper wants it, the phone vibrates shortly when a finger lifts and
+ * its press counts. Android itself says so: it leaves the view pressed for a
+ * moment only if it is about to click. Scrolling, sliding off, dropped touches
+ * and empty places stay still.
+ *
  * Clicks that are no touches (switches, keyboards) never pass here, and while
  * a screen reader explores by touch the guard is off: its double tap may
  * arrive as a very short touch.
@@ -32,13 +39,14 @@ import java.util.function.Supplier;
 final class TouchGuard {
     private static final class Finger {
         final Touch touch;
-        final float startY;
+        final float startX, startY;
         final long downAt;
         Touch.Rule rule = Touch.Rule.FULL;
         boolean inList;
 
         Finger(float x, float y, long at, float wanderPx) {
             touch = new Touch(x, y, wanderPx);
+            startX = x;
             startY = y;
             downAt = at;
         }
@@ -47,7 +55,7 @@ final class TouchGuard {
     private final Supplier<Touch.Setting> chosen;
     private final SparseArray<Finger> fingers = new SparseArray<>();
     private Touch.Setting setting = Touch.Setting.NORMAL;
-    private boolean dropping;
+    private boolean dropping, vibrated;
 
     TouchGuard(Supplier<Touch.Setting> chosen) {
         this.chosen = chosen;
@@ -73,6 +81,11 @@ final class TouchGuard {
         return dropping;
     }
 
+    /** Whether the last touch vibrated: a view with a tick of its own then leaves it out. */
+    boolean vibrated() {
+        return vibrated;
+    }
+
     /** From the window's dispatchTouchEvent; {@code through} is the original one. */
     boolean dispatch(Window w, MotionEvent e, Predicate<MotionEvent> through) {
         int action = e.getActionMasked(), index = e.getActionIndex();
@@ -82,6 +95,7 @@ final class TouchGuard {
         switch (action) {
             case MotionEvent.ACTION_DOWN:
                 fingers.clear();
+                vibrated = false;
                 setting = exploring(decor.getContext()) ? Touch.Setting.NORMAL : chosen.get();
                 // fall through
             case MotionEvent.ACTION_POINTER_DOWN:
@@ -107,7 +121,13 @@ final class TouchGuard {
                 break;
         }
         if (lifted == null || !lifted.touch.drops(setting, lifted.rule, e.getEventTime() - lifted.downAt)) {
-            return through.test(e);
+            boolean handled = through.test(e);
+            if (lifted != null && setting.vibrate && clicks(decor, (int) lifted.startX, (int) lifted.startY,
+                    e.getEventTime() - lifted.downAt >= ViewConfiguration.getLongPressTimeout())) {
+                vibrate(decor);
+                vibrated = true;
+            }
+            return handled;
         }
         dropping = true;
         try {
@@ -125,6 +145,29 @@ final class TouchGuard {
         } finally {
             dropping = false;
         }
+    }
+
+    /** One short tick, as strong as the phone's own keys; not if touch vibration is off in the phone. */
+    static void vibrate(View v) {
+        v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+    }
+
+    /**
+     * Whether the finger that came down here and just lifted is clicking
+     * something. Asked where it came down, since it may lift a little beside.
+     * After a long press nothing clicks, and Android has vibrated already.
+     */
+    private static boolean clicks(View v, int x, int y, boolean longPress) {
+        if (v.isClickable() && v.isPressed() && !(longPress && v.isLongClickable())) return true;
+        if (!(v instanceof ViewGroup)) return false;
+        ViewGroup g = (ViewGroup) v;
+        Rect r = new Rect();
+        for (int i = g.getChildCount() - 1; i >= 0; i--) {
+            View child = g.getChildAt(i);
+            if (child.getVisibility() == View.VISIBLE && child.getGlobalVisibleRect(r) && r.contains(x, y)
+                    && clicks(child, x, y, longPress)) return true;
+        }
+        return false;
     }
 
     /** Walks down to the view under the finger and notes what applies on the way. */

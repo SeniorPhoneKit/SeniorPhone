@@ -71,7 +71,8 @@ Needs Android 8.0 or newer and a phone with a SIM card.
 - **Touch**: if fingers often brush buttons by accident, set SeniorLauncher
   (Settings → Touch) to ignore sliding or very short touches; this app follows
   it. During a call every button always takes a normal tap, and the number pad
-  only ignores sliding. Without SeniorLauncher every tap counts.
+  only ignores sliding. **Vibrate on touch**, set there too, also works during a
+  call. Without SeniorLauncher every tap counts and nothing vibrates.
 - **Lock**: locking the home screen (SeniorLauncher: Settings → Lock) locks
   the phone too. Afterwards the favourites stay as they are, and nobody can be
   added, changed or deleted by accident. Calling still works. To unlock, hold
@@ -215,8 +216,9 @@ Benötigt Android 8.0 oder neuer und ein Telefon mit SIM-Karte.
   SeniorLauncher (Einstellungen → Berühren) so ein, dass streifende oder sehr
   kurze Berührungen nichts bewirken; diese App richtet sich danach. Während
   eines Anrufs reicht bei jeder Taste immer ein normales Tippen, und das
-  Tastenfeld ignoriert nur streifende Finger. Ohne SeniorLauncher zählt jedes
-  Tippen.
+  Tastenfeld ignoriert nur streifende Finger. **Bei Berührung vibrieren**, auch
+  dort eingestellt, wirkt ebenso während eines Anrufs. Ohne SeniorLauncher zählt
+  jedes Tippen, und nichts vibriert.
 - **Sperren**: Wird die Startseite gesperrt (SeniorLauncher: Einstellungen →
   Sperren), ist auch das Telefon gesperrt. Danach bleiben die Favoriten, wie sie
   sind, und niemand kann aus Versehen hinzugefügt, geändert oder gelöscht

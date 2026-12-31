@@ -506,7 +506,8 @@ public final class DialActivity extends Activity {
     private void press(View v, char c) {
         String next = DialNumber.append(number, c);
         if (next.equals(number)) return; // full, or a + that is not allowed here
-        v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+        // Keys always tick; with vibrate on touch the guard already did.
+        if (!touch.vibrated()) v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
         tone(c);
         number = next;
         update();

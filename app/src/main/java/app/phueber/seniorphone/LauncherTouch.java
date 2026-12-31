@@ -17,6 +17,8 @@ final class LauncherTouch {
     private static final Uri STATE = Uri.parse("content://app.phueber.seniorlauncher.lock/state");
     private static final String COLUMN_SLIDING = "touch_ignore_sliding";
     private static final String COLUMN_HOLD = "touch_hold_ms";
+    /** Missing in a SeniorLauncher from before it: off. */
+    private static final String COLUMN_VIBRATE = "touch_vibrate";
 
     private static Touch.Setting last;
     private static boolean observing;
@@ -53,9 +55,11 @@ final class LauncherTouch {
     private static void read(Context app) {
         try (Cursor cur = app.getContentResolver().query(STATE, null, null, null, null)) {
             if (cur != null && cur.moveToFirst()) {
-                int sliding = cur.getColumnIndex(COLUMN_SLIDING), hold = cur.getColumnIndex(COLUMN_HOLD);
+                int sliding = cur.getColumnIndex(COLUMN_SLIDING), hold = cur.getColumnIndex(COLUMN_HOLD),
+                        vibrate = cur.getColumnIndex(COLUMN_VIBRATE);
                 last = sliding < 0 || hold < 0 ? null
-                        : new Touch.Setting(cur.getInt(sliding) == 1, cur.getInt(hold));
+                        : new Touch.Setting(cur.getInt(sliding) == 1, cur.getInt(hold),
+                                vibrate >= 0 && cur.getInt(vibrate) == 1);
                 return;
             }
         } catch (RuntimeException e) {

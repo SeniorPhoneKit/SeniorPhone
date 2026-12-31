@@ -21,10 +21,17 @@ final class Touch {
         private final boolean ignoreSliding;
         /** The shortest press that taps; 0: every tap counts. */
         final int holdMs;
+        /** The phone vibrates shortly for every press that counts. */
+        final boolean vibrate;
 
         Setting(boolean ignoreSliding, int holdMs) {
+            this(ignoreSliding, holdMs, false);
+        }
+
+        Setting(boolean ignoreSliding, int holdMs, boolean vibrate) {
             this.ignoreSliding = ignoreSliding;
             this.holdMs = Math.max(0, Math.min(MAX_HOLD_MS, holdMs));
+            this.vibrate = vibrate;
         }
 
         /** A slide never taps while a press has a shortest time: a slow slide would pass as a long press. */
@@ -38,11 +45,15 @@ final class Touch {
         }
 
         Setting withSliding(boolean ignore) {
-            return new Setting(ignore, holdMs);
+            return new Setting(ignore, holdMs, vibrate);
         }
 
         Setting withHold(int ms) {
-            return new Setting(ignoreSliding, ms);
+            return new Setting(ignoreSliding, ms, vibrate);
+        }
+
+        Setting withVibrate(boolean on) {
+            return new Setting(ignoreSliding, holdMs, on);
         }
 
         /** The next longer or shorter step; a value between two steps goes to the nearest one that way. */
@@ -53,11 +64,11 @@ final class Touch {
 
         @Override public boolean equals(Object o) {
             return o instanceof Setting && ((Setting) o).ignoreSliding == ignoreSliding
-                    && ((Setting) o).holdMs == holdMs;
+                    && ((Setting) o).holdMs == holdMs && ((Setting) o).vibrate == vibrate;
         }
 
         @Override public int hashCode() {
-            return holdMs * 2 + (ignoreSliding ? 1 : 0);
+            return holdMs * 4 + (ignoreSliding ? 1 : 0) + (vibrate ? 2 : 0);
         }
     }
 
@@ -126,8 +137,8 @@ final class Touch {
         }
     }
 
-    /** An automation app's on / off (also yes, true, 1, an, ja and the opposites), else null. */
-    static Boolean slidingExtra(String raw) {
+    /** An automation app's on / off, for sliding and vibrating (also yes, true, 1, an, ja and the opposites), else null. */
+    static Boolean onOffExtra(String raw) {
         if (raw == null) return null;
         switch (raw.trim().toLowerCase(Locale.ROOT)) {
             case "on": case "yes": case "true": case "1": case "an": case "ja": return Boolean.TRUE;

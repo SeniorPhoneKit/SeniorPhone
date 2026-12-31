@@ -81,9 +81,21 @@ public class TouchTest {
         assertEquals(Integer.valueOf(125), Touch.holdExtra(" 125 MS "));
         assertEquals(Integer.valueOf(1000), Touch.holdExtra("1000"));
         for (String bad : new String[] {null, "", "ms", "-1", "1001", "short", "1.5"}) assertNull(Touch.holdExtra(bad));
-        assertEquals(Boolean.TRUE, Touch.slidingExtra(" An "));
-        assertEquals(Boolean.FALSE, Touch.slidingExtra("off"));
-        assertNull(Touch.slidingExtra("maybe"));
-        assertNull(Touch.slidingExtra(null));
+        assertEquals(Boolean.TRUE, Touch.onOffExtra(" An "));
+        assertEquals(Boolean.FALSE, Touch.onOffExtra("off"));
+        assertNull(Touch.onOffExtra("maybe"));
+        assertNull(Touch.onOffExtra(null));
+    }
+
+    @Test public void vibrateIsKeptAndDropsNothing() {
+        Touch.Setting on = NORMAL.withVibrate(true);
+        assertTrue(on.vibrate);
+        assertFalse(NORMAL.vibrate);
+        assertFalse(on.equals(NORMAL));
+        assertTrue(on.withSliding(true).withHold(100).step(true).vibrate);
+        assertEquals(new Touch.Setting(true, 125, true), on.withSliding(true).withHold(125));
+        assertEquals(NORMAL, on.withVibrate(false));
+        assertFalse(on.ignoresSliding());
+        assertFalse(at(400, 100).drops(on, Touch.Rule.FULL, 0));
     }
 }
